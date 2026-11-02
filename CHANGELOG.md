@@ -9,6 +9,10 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+---
+
+## [1.3.0][1.3.0] - 2026-11-01
+
 ### 🚀 New Features
 
 - **Hide Ophel on specific pages** — Site Settings can now hide the panel and quick buttons on pages that match a path rule, so you no longer have to disable a whole site for a few pages. (#995, #998)
@@ -30,6 +34,7 @@ versioning follows [Semantic Versioning](https://semver.org/).
 - **Desktop notifications not showing on Firefox** — Fixed an issue on Firefox-based browsers where desktop notifications did not appear when AI replies finished. (#1003, #1004)
 - **No notifications with Auto Rename Tab off** — Fixed an issue where desktop notifications and the notification sound did not fire when AI replies finished with Auto Rename Tab turned off; switching chats also no longer changes the tab title in that case. (#1012)
 - **Export error on new chat pages** — Fixed an issue where exporting from a new chat page showed "Export failed"; it now shows "Please open the chat first". (#1013)
+- **Advanced Model Usage Estimate misplaced** — Fixed an issue on Gemini, AI Studio and Doubao where the usage estimate panel was squeezed to the right of the input box with vertical text; it now sits above the input box again. (#986)
 
 ---
 
@@ -1655,6 +1660,7 @@ This is the first official release of Ophel, providing comprehensive enhancement
 
 ---
 
+[1.3.0]: https://github.com/urzeye/ophel/releases/tag/v1.3.0
 [1.2.13]: https://github.com/urzeye/ophel/releases/tag/v1.2.13
 [1.2.12]: https://github.com/urzeye/ophel/releases/tag/v1.2.12
 [1.2.11]: https://github.com/urzeye/ophel/releases/tag/v1.2.11
