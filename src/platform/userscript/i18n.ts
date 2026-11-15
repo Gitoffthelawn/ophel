@@ -1,3 +1,5 @@
+import { getBundledOutlineSourceMessage } from "~locales/outline-sources"
+
 import {
   USERSCRIPT_LOCALE_RESOURCE_DEFINITIONS,
   USERSCRIPT_SUPPORTED_LOCALES,
@@ -152,15 +154,19 @@ export function getEffectiveLanguage(settingLang: string): string {
   return resolveLocale(settingLang)
 }
 
-export function t(key: string, params?: Record<string, string>): string {
+export function t(key: string, params?: Record<string, string | number>): string {
   const langResources = loadLocaleMessages(currentLang)
   const fallbackResources =
     currentLang === DEFAULT_LOCALE ? langResources : loadLocaleMessages(DEFAULT_LOCALE)
-  let text = langResources[key] || fallbackResources[key] || key
+  let text =
+    langResources[key] ||
+    getBundledOutlineSourceMessage(currentLang, key) ||
+    fallbackResources[key] ||
+    key
 
   if (params) {
     Object.keys(params).forEach((paramKey) => {
-      text = text.replace(new RegExp(`{${paramKey}}`, "g"), params[paramKey])
+      text = text.replace(new RegExp(`{${paramKey}}`, "g"), String(params[paramKey]))
     })
   }
 

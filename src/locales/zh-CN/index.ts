@@ -1,3 +1,5 @@
+import { outlineSourceMessages } from "../outline-sources"
+
 export const zhCN = {
   panelTitle: "Ophel",
   // 免责声明弹窗
@@ -165,6 +167,20 @@ export const zhCN = {
   allowRecommended: "允许（推荐）",
   required: "必需",
   // 可选权限
+  permissionCheckFailed: "检测失败，请刷新重试",
+  safariWebsiteAccess: "网站访问权限",
+  safariWebsiteAccessDesc:
+    "用于 WebDAV 同步、图片及附件导出和适配包访问。可在 Safari 中只允许所需网站。",
+  safariWebsiteAccessManaged: "由 Safari 管理",
+  safariAllWebsitesAllowed: "已允许所有网站",
+  safariWebsiteAccessGuide: "查看 Safari 设置指引",
+  safariWebsiteAccessStep1: "打开 Safari → 设置 → 扩展，选择 Ophel Atlas。",
+  safariWebsiteAccessStep2:
+    "点击“编辑网站…”，将所需网站设为“允许”；如需全站访问，点击“在每个网站上始终允许…”并确认。",
+  safariWebsiteAccessStep3:
+    "在“网站 → Ophel Atlas”中可调整或撤销授权。完成后返回 Ophel，点击“刷新状态”。",
+  safariWebsiteAccessScopeHint:
+    "这里只检测是否允许所有网站；未允许所有网站时，单独授权的网站仍可使用。",
   permissionWebdavAccess: "高级功能权限",
   permissionWebdavAccessDesc:
     "允许 Ophel 跨站访问资源，用于 WebDAV 同步、AI 图片去水印、导出对话中的图片/附件，以及让适配包无需逐站授权即可运行",
@@ -479,7 +495,8 @@ export const zhCN = {
   promptDeleteConfirm: "该提示词删除后无法恢复。",
   promptSettingsTitle: "提示词设置",
   promptSubmitShortcutLabel: "发送快捷键",
-  promptSubmitShortcutDesc: "同时作用于手动发送与提示词自动发送",
+  promptSubmitShortcutDesc:
+    "选择聊天输入框的发送按键。设为 Ctrl + Enter 时，Enter 用于换行；提示词自动发送和队列发送也使用此设置。",
   promptSubmitShortcutEnter: "Enter",
   promptSubmitShortcutCtrlEnter: "Ctrl + Enter",
   promptDoubleClickSendLabel: "双击提示词直接发送",
@@ -778,6 +795,10 @@ export const zhCN = {
   showStatusDesc: "在标签页标题中显示生成状态图标（⏳/✅）",
   hideStatusWhenReadLabel: "仅在未读时显示完成标记",
   hideStatusWhenReadDesc: "开启后 ✅ 仅在标签页未激活时显示，一旦查看即自动隐藏",
+  featureUnavailableOnBrowser: "此浏览器暂不支持此功能",
+  completionReminderLabel: "完成提醒",
+  completionReminderSoundOnlyDesc: "Safari 不支持系统通知；生成完成后可播放提示音。",
+  exportPartialSuccess: "文本已导出，{count} 个附件未能下载，请查看压缩包中的清单。",
   showNotificationLabel: "发送桌面通知",
   showNotificationDesc: "生成完成时发送系统通知",
   notificationSoundLabel: "通知声音",
@@ -795,7 +816,9 @@ export const zhCN = {
   notifyWhenFocusedLabel: "前台时也通知",
   notifyWhenFocusedDesc: "当前页面可见时也发送通知，而不仅在后台时",
   autoFocusLabel: "完成后切回此窗口",
-  autoFocusDesc: "生成完成时自动将窗口带回前台",
+  autoFocusDesc: "生成完成时尝试切回此窗口；浏览器可能限制跨应用切换或后台聚焦",
+  autoFocusUnsupportedDesc: "Safari 不支持自动将窗口带回前台",
+  autoFocusFailed: "未能自动切回窗口，请手动返回",
   privacyModeLabel: "隐藏标签页标题",
   privacyModeDesc: "把浏览器标签页标题换成下面的伪装标题，不影响页面内容",
   privacyTitleLabel: "伪装标题",
@@ -845,10 +868,16 @@ export const zhCN = {
   outlineLocateCurrent: "定位到当前位置",
   outlineSearch: "搜索大纲...",
   outlineSearchResult: "个结果",
+  ...outlineSourceMessages["zh-CN"],
   outlineSourceConversation: "对话",
   outlineSourceDocument: "文档",
   outlineSourceSwitchLabel: "大纲来源",
   outlineLevelHint: "级标题",
+  outlineLevelTooltip: "展开至 H{level} 标题 · {count} 项",
+  outlineLevelQueryTooltip: "仅用户提问 · {count} 项",
+  magicCodexTitle: "快捷技巧与操作",
+  magicCodexCollapse: "收起技巧",
+  magicCodexExpand: "展开技巧",
   // 刷新按钮提示
   refreshPrompts: "刷新提示词",
   refreshOutline: "刷新大纲",
@@ -858,7 +887,7 @@ export const zhCN = {
   refreshSettings: "刷新设置",
   // Tab 顺序设置
   tabOrderSettings: "面板标签",
-  tabOrderDesc: "拖动手柄调整面板标签的顺序，用开关显示或隐藏标签",
+  tabOrderDesc: "拖动排序。开关控制面板标签；站点不支持的功能会自动隐藏",
   tabOrderAtLeastOne: "至少保留一个面板标签",
   moveUp: "上移",
   moveDown: "下移",
@@ -1033,9 +1062,6 @@ export const zhCN = {
   conversationsSyncNoSidebarItems: "未在侧边栏检测到对话。请先展开/打开侧边栏后重试。",
   conversationsSyncResult: "已同步 {added} 个对话到「{folder}」",
   conversationsSyncTargetChanged: "后续对话将存入「{folder}」",
-  conversationsUnsupportedTitle: "{site} 对话暂不支持",
-  conversationsUnsupportedDesc: "当前站点限制导致对话列表无法稳定获取",
-  conversationsUnsupportedSync: "{site} 对话暂不支持同步",
   conversationsLocate: "定位当前对话",
   conversationsLocateSuccess: "已定位到当前对话",
   conversationsLocateNotFound: "当前对话未收录，正在同步...",
@@ -1088,7 +1114,7 @@ export const zhCN = {
   exportSuccess: "导出成功",
   exportFailed: "导出失败",
   exportMayBeIncomplete: "导出可能不完整：部分内容未加载完全，请核对结果",
-  exportNoContent: "未找到对话内容",
+  exportNoContent: "暂无可导出的内容",
   copySuccess: "已复制到剪贴板",
   copyFailed: "复制失败",
   exportUserLabel: "用户",
@@ -1365,6 +1391,8 @@ export const zhCN = {
   shortcutNotSet: "未设置",
   shortcutRemove: "移除",
   shortcutsGlobalSearchOpenSettings: "前往全局搜索设置",
+  shortcutsSendMessageOpenSettings: "前往发送快捷键设置",
+  shortcutSendMessage: "发送消息",
 
   // 快捷键分类
   shortcutCategoryNavigation: "导航",
@@ -1768,7 +1796,6 @@ export const zhCN = {
   extensionUpdateNoticeWithVersion:
     "Ophel Atlas 已更新至 v{version}。刷新当前页面后即可继续使用最新版本。",
   extensionUpdateNoticeAction: "刷新页面",
-  releaseNotesKicker: "版本更新",
   releaseNotesTitle: "Ophel Atlas v{version} 更新",
   releaseNotesPublishedOn: "发布于 {date}",
   releaseNotesOpen: "查看更新日志",

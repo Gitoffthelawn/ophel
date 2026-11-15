@@ -1,3 +1,5 @@
+import { outlineSourceMessages } from "../outline-sources"
+
 export const ja = {
   panelTitle: "Ophel",
 
@@ -176,6 +178,20 @@ export const ja = {
   grant: "許可する",
   allowRecommended: "許可（推奨）",
   required: "必須",
+  permissionCheckFailed: "権限を確認できませんでした。更新して再試行してください。",
+  safariWebsiteAccess: "Webサイトへのアクセス",
+  safariWebsiteAccessDesc:
+    "WebDAV同期、画像・添付ファイルのエクスポート、サイトパックのアクセスに使用します。Safariで必要なサイトのみ許可できます。",
+  safariWebsiteAccessManaged: "Safariで管理",
+  safariAllWebsitesAllowed: "すべてのサイトを許可済み",
+  safariWebsiteAccessGuide: "Safariの設定手順を表示",
+  safariWebsiteAccessStep1: "Safari → 設定 → 機能拡張を開き、Ophel Atlasを選択します。",
+  safariWebsiteAccessStep2:
+    "「Webサイトを編集…」で必要なサイトを「許可」にします。全サイトへのアクセスが必要な場合は「すべてのWebサイトで常に許可…」をクリックして確認します。",
+  safariWebsiteAccessStep3:
+    "「Webサイト → Ophel Atlas」で許可を変更・取り消しできます。その後Ophelに戻り、「状態を更新」をクリックします。",
+  safariWebsiteAccessScopeHint:
+    "ここでは全サイトへのアクセスのみを確認します。全サイトを許可していなくても、個別に許可したサイトは利用できます。",
   permissionWebdavAccess: "高度な機能へのアクセス",
   permissionWebdavAccessDesc:
     "Ophel がサイトをまたいでリソースにアクセスできるようにします。WebDAV 同期、AI 画像の透かし除去、会話内の画像・添付ファイルの書き出し、Site Pack をサイトごとの承認なしで実行するために使用します。",
@@ -451,7 +467,8 @@ export const ja = {
   promptDeleteConfirm: "このプロンプトは完全に削除されます。",
   promptSettingsTitle: "プロンプト設定",
   promptSubmitShortcutLabel: "送信ショートカット",
-  promptSubmitShortcutDesc: "手動送信とプロンプト自動送信の両方に適用されます。",
+  promptSubmitShortcutDesc:
+    "チャット入力欄の送信キーを選択します。Ctrl + Enter にすると、Enter で改行します。プロンプトの自動送信とキューからの送信にも適用されます。",
   promptSubmitShortcutEnter: "Enter",
   promptSubmitShortcutCtrlEnter: "Ctrl + Enter",
   promptDoubleClickSendLabel: "ダブルクリックでプロンプト送信",
@@ -799,6 +816,12 @@ export const ja = {
   hideStatusWhenReadLabel: "未読時のみ完了マークを表示",
   hideStatusWhenReadDesc:
     "有効にすると ✅ はタブが非アクティブの時のみ表示され、表示すると自動的に消えます",
+  featureUnavailableOnBrowser: "このブラウザではこの機能を利用できません",
+  completionReminderLabel: "完了リマインダー",
+  completionReminderSoundOnlyDesc:
+    "Safari はシステム通知に対応していません。生成完了時に通知音を再生できます。",
+  exportPartialSuccess:
+    "テキストをエクスポートしました。{count} 件の添付ファイルをダウンロードできませんでした。アーカイブ内の一覧を確認してください。",
   showNotificationLabel: "デスクトップ通知",
   showNotificationDesc: "AIの回答完了時にシステムの通知を送信します",
   notificationSoundLabel: "通知音",
@@ -816,7 +839,10 @@ export const ja = {
   notifyWhenFocusedLabel: "フォーカス時も通知",
   notifyWhenFocusedDesc: "該当ページがアクティブな場合でも通知を送信します",
   autoFocusLabel: "自動でウィンドウを最前面に",
-  autoFocusDesc: "回答完了時にブラウザのウィンドウをアクティブにします",
+  autoFocusDesc:
+    "回答完了時にこのウィンドウへの切り替えを試みます。ブラウザが他のアプリからの切り替えやバックグラウンドでのフォーカスを制限する場合があります",
+  autoFocusUnsupportedDesc: "Safari はウィンドウを自動的に最前面に表示する機能に対応していません。",
+  autoFocusFailed: "ウィンドウを前面に表示できませんでした。手動で戻ってください。",
   privacyModeLabel: "タブのタイトルを隠す",
   privacyModeDesc:
     "ブラウザのタブのタイトルを、下で設定したダミータイトルに置き換えます。ページの内容は変わりません。",
@@ -863,9 +889,15 @@ export const ja = {
   outlineScrollTop: "アウトラインの一番上へ",
   outlineExpandAll: "すべて展開",
   outlineCollapseAll: "すべて折りたたむ",
+  outlineLevelTooltip: "H{level} まで展開 · {count} 件",
+  outlineLevelQueryTooltip: "ユーザーの質問のみ · {count} 件",
+  magicCodexTitle: "操作のヒントとショートカット",
+  magicCodexCollapse: "ヒントを折りたたむ",
+  magicCodexExpand: "ヒントを展開",
   outlineLocateCurrent: "現在の位置を特定",
   outlineSearch: "目次を検索...",
   outlineSearchResult: " 個の結果",
+  ...outlineSourceMessages["ja"],
   outlineSourceConversation: "会話",
   outlineSourceDocument: "文書",
   outlineSourceSwitchLabel: "目次のソース",
@@ -876,7 +908,8 @@ export const ja = {
   grokSyncingConversations: "会話リストを同期しています。お待ちください...",
   // Tab Order Settings
   tabOrderSettings: "タブ順序",
-  tabOrderDesc: "パネル内の各タブの並び順を調整します（ドラッグで並び替え可能）",
+  tabOrderDesc:
+    "ドラッグで並び替え。スイッチでパネルタブを制御し、未対応の機能は自動で非表示になります",
   tabOrderAtLeastOne: "少なくとも1つの機能タブを有効にしておく必要があります",
   moveUp: "上へ",
   moveDown: "下へ",
@@ -1007,9 +1040,6 @@ export const ja = {
     "サイドバーで会話が検出できませんでした。サイドバーを開いて再試行してください。",
   conversationsSyncResult: "{added} 件の会話を「{folder}」に同期しました",
   conversationsSyncTargetChanged: "新しい会話は「{folder}」に保存されます",
-  conversationsUnsupportedTitle: "{site} の会話は未対応",
-  conversationsUnsupportedDesc: "サイト側の制限により会話一覧を安定して取得できません",
-  conversationsUnsupportedSync: "{site} の会話同期は未対応です",
   conversationsLocate: "現在の会話を表示",
   conversationsLocateSuccess: "会話を特定しました",
   conversationsLocateNotFound: "会話が記録にありません。同期を試みます...",
@@ -1067,7 +1097,7 @@ export const ja = {
   exportFailed: "出力失敗",
   exportMayBeIncomplete:
     "エクスポートが不完全な可能性があります：一部のコンテンツが完全に読み込まれませんでした。結果を確認してください。",
-  exportNoContent: "内容が見つかりません",
+  exportNoContent: "エクスポートできる内容がありません",
   copySuccess: "コピーしました",
   copyFailed: "コピー失敗",
   exportNeedOpenFirst: "まず会話を開いてください",
@@ -1376,6 +1406,8 @@ export const ja = {
   shortcutNotSet: "未設定",
   shortcutRemove: "削除",
   shortcutsGlobalSearchOpenSettings: "グローバル検索の設定を開く",
+  shortcutsSendMessageOpenSettings: "送信ショートカットの設定を開く",
+  shortcutSendMessage: "メッセージを送信",
 
   // Shortcut Categories
   shortcutCategoryNavigation: "ナビゲーション",
@@ -1841,7 +1873,6 @@ export const ja = {
   extensionUpdateNoticeWithVersion:
     "Ophel Atlas が v{version} に更新されました。最新バージョンを引き続き使うには、このページを再読み込みしてください。",
   extensionUpdateNoticeAction: "ページを再読み込み",
-  releaseNotesKicker: "新着情報",
   releaseNotesTitle: "Ophel Atlas v{version}",
   releaseNotesPublishedOn: "{date} リリース",
   releaseNotesOpen: "新着情報",

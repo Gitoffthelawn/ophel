@@ -9,9 +9,52 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+---
+
+## [1.3.3][1.3.3] - 2026-11-11
+
+### 🚀 New Features
+
+- **Experimental Safari support** — Added desktop Safari experimental adaptation, retaining core functions. It does not currently support system notifications, automatic top tabs after AI generation, and Gemini watermark removal. (#1030)
+
+### ✨ Improvements
+
+- **Send shortcut** — Shortcuts now shows the current send-message key with a link to its setting, which also explains how sending and line breaks work. (#1032)
+- **Panel and outline UI refinement** — Refined panel header chrome, outline toolbar interactions, and empty-state presentation for a cleaner look. (#1038)
+
+### 🐛 Bug Fixes
+
+- **Hover preview triggering smart avoidance** — Fixed an issue where using outline jump in the hover preview panel activated smart avoidance and made the page jitter when the preview closed. (#1036)
+
+---
+
+## [1.3.2][1.3.2] - 2026-11-09
+
+### 🚀 New Features
+
+- **Gemini Notebook Adaptation** — Added Gemini Notebook (formerly NotebookLM) support with outline navigation, theme switching, panel avoidance, prompt insertion, and per-column export. (#546, #1025)
+
+### ✨ Improvements
+
+- **Theme switching animation** — Switching from dark to light mode now shrinks the dark view into the clicked spot, while switching from light to dark still expands outward. (#1024)
+- **Sites without chat management** — The Chats tab is now hidden on unsupported sites, while the global switch remains available and is marked as unsupported on the current site. (#1026)
+- **Gemini Deep Research document navigation** — Scroll to Top, Scroll to Bottom and anchors now target the active document instead of the chat. (#1027)
+
+---
+
+## [1.3.1][1.3.1] - 2026-11-05
+
 ### 🚀 New Features
 
 - **Customizable quick access in the popup** — Drag to reorder sites in the popup or in Adapter Center's built-in site list; disabled sites no longer appear, and quick access now shows on every site. (#1019)
+
+### 🐛 Bug Fixes
+
+- **ChatGPT settings page squeezed** — Fixed an issue where enabling Page Width or Smart Avoidance also squeezed ChatGPT's own settings page; only chat pages are adjusted now. (#1020)
+- **Tab title issues** — Fixed the original title not returning after turning off Auto Rename Tab or Hide Tab Title, Hide Tab Title alone not taking effect, and multiple ✅ icons appearing in the title after disabling and re-enabling Ophel on some pages. (#1020)
+- **Perplexity page update adaptation** — Fixed Perplexity's page update breaking the outline and export (missing questions and replies) and preventing prompts from being inserted into the input box. (#1021)
+- **Multi-line prompt insertion issues** — Fixed multi-line prompts losing line breaks or getting scrambled on Perplexity and Kimi, Perplexity wrongly reporting "Insert failed", and the clear button not fully clearing the input box. (#1022)
+- **LongCat AI logged-out page update adaptation** — Fixed the outline and page width settings not working on LongCat AI's redesigned logged-out pages; both logged-in and logged-out pages now work normally. (#1023)
 
 ---
 
@@ -1664,6 +1707,9 @@ This is the first official release of Ophel, providing comprehensive enhancement
 
 ---
 
+[1.3.3]: https://github.com/urzeye/ophel/releases/tag/v1.3.3
+[1.3.2]: https://github.com/urzeye/ophel/releases/tag/v1.3.2
+[1.3.1]: https://github.com/urzeye/ophel/releases/tag/v1.3.1
 [1.3.0]: https://github.com/urzeye/ophel/releases/tag/v1.3.0
 [1.2.13]: https://github.com/urzeye/ophel/releases/tag/v1.2.13
 [1.2.12]: https://github.com/urzeye/ophel/releases/tag/v1.2.12

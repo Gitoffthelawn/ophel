@@ -1,3 +1,5 @@
+import { outlineSourceMessages } from "../outline-sources"
+
 export const en = {
   panelTitle: "Ophel",
 
@@ -176,6 +178,20 @@ export const en = {
   allowRecommended: "Allow (Recommended)",
   required: "Required",
   // Optional permissions
+  permissionCheckFailed: "Could not check permissions. Refresh to retry.",
+  safariWebsiteAccess: "Website Access",
+  safariWebsiteAccessDesc:
+    "Used for WebDAV sync, image and attachment exports, and Site Pack access. You can allow only the websites you need in Safari.",
+  safariWebsiteAccessManaged: "Managed by Safari",
+  safariAllWebsitesAllowed: "All websites allowed",
+  safariWebsiteAccessGuide: "Show Safari setup instructions",
+  safariWebsiteAccessStep1: "Open Safari → Settings → Extensions and select Ophel Atlas.",
+  safariWebsiteAccessStep2:
+    "Click “Edit Websites…” and allow the websites you need. For access to all websites, click “Always Allow on Every Website…” and confirm.",
+  safariWebsiteAccessStep3:
+    "You can change or revoke access under Websites → Ophel Atlas. Then return to Ophel and click “Refresh Status”.",
+  safariWebsiteAccessScopeHint:
+    "This checks access to all websites only. Individually allowed websites remain available even without access to all websites.",
   permissionWebdavAccess: "Advanced Features Access",
   permissionWebdavAccessDesc:
     "Allow Ophel to access resources across sites for WebDAV sync, AI image watermark removal, exporting images and attachments from conversations, and running Site Packs without per-site prompts.",
@@ -449,7 +465,8 @@ export const en = {
   promptDeleteConfirm: "This prompt will be permanently deleted.",
   promptSettingsTitle: "Prompts Settings",
   promptSubmitShortcutLabel: "Send shortcut",
-  promptSubmitShortcutDesc: "Applies to both manual send and prompt auto-send.",
+  promptSubmitShortcutDesc:
+    "Choose the send key for the chat input. With Ctrl + Enter selected, Enter inserts a new line. Prompt auto-send and queue sending also use this setting.",
   promptSubmitShortcutEnter: "Enter",
   promptSubmitShortcutCtrlEnter: "Ctrl + Enter",
   promptDoubleClickSendLabel: "Double-click to send prompt",
@@ -834,6 +851,12 @@ export const en = {
   hideStatusWhenReadLabel: "Only show checkmark when unread",
   hideStatusWhenReadDesc:
     "When enabled, ✅ only shows when the tab is inactive and hides once you view it",
+  featureUnavailableOnBrowser: "This feature is unavailable in this browser",
+  completionReminderLabel: "Completion reminder",
+  completionReminderSoundOnlyDesc:
+    "Safari does not support system notifications. You can play a sound when generation finishes.",
+  exportPartialSuccess:
+    "Text exported. {count} attachments could not be downloaded; see the manifest in the archive.",
   showNotificationLabel: "Desktop Notification",
   showNotificationDesc: "Send system notification when generation completes",
   notificationSoundLabel: "Notification Sound",
@@ -851,7 +874,11 @@ export const en = {
   notifyWhenFocusedLabel: "Notify When Focused",
   notifyWhenFocusedDesc: "Send notifications even when the current page is visible",
   autoFocusLabel: "Auto Focus the Window",
-  autoFocusDesc: "Bring window to front when generation completes",
+  autoFocusDesc:
+    "Try to return to this window when generation completes; the browser may restrict background focus or switching from other apps",
+  autoFocusUnsupportedDesc:
+    "Safari does not support automatically bringing the window to the front.",
+  autoFocusFailed: "Could not bring the window to the front. Please return manually.",
   privacyModeLabel: "Hide Tab Title",
   privacyModeDesc:
     "Replaces the browser tab title with the decoy title below. Page content isn't affected.",
@@ -898,9 +925,15 @@ export const en = {
   outlineScrollTop: "Scroll to outline top",
   outlineExpandAll: "Expand all",
   outlineCollapseAll: "Collapse all",
+  outlineLevelTooltip: "Expand to H{level} · {count} items",
+  outlineLevelQueryTooltip: "User queries only · {count} items",
+  magicCodexTitle: "Tips & Shortcuts",
+  magicCodexCollapse: "Collapse tips",
+  magicCodexExpand: "Expand tips",
   outlineLocateCurrent: "Locate current position",
   outlineSearch: "Search...",
   outlineSearchResult: "result(s)",
+  ...outlineSourceMessages["en"],
   outlineSourceConversation: "Chat",
   outlineSourceDocument: "Document",
   outlineSourceSwitchLabel: "Outline source",
@@ -911,7 +944,8 @@ export const en = {
   grokSyncingConversations: "Syncing chats, please wait...",
   // Tab Order Settings
   tabOrderSettings: "Tab Order",
-  tabOrderDesc: "Adjust the display order of panel tabs (drag handle to reorder)",
+  tabOrderDesc:
+    "Reorder tabs. Switches control panel tabs; unsupported features are hidden automatically",
   tabOrderAtLeastOne: "At least one feature tab must remain enabled",
   moveUp: "Move Up",
   moveDown: "Move Down",
@@ -1053,10 +1087,6 @@ export const en = {
     "No chats detected in sidebar. Expand/open the sidebar and try again.",
   conversationsSyncResult: "Synced {added} chats to “{folder}”",
   conversationsSyncTargetChanged: "New chats will go to “{folder}”",
-  conversationsUnsupportedTitle: "{site} chats not supported",
-  conversationsUnsupportedDesc:
-    "Current site restrictions prevent reliably fetching the chat list.",
-  conversationsUnsupportedSync: "{site} chats are not supported for sync.",
   conversationsLocate: "Locate current chat",
   conversationsLocateSuccess: "Located current chat",
   conversationsLocateNotFound: "Current chat not tracked, syncing...",
@@ -1108,7 +1138,7 @@ export const en = {
   exportFailed: "Export failed",
   exportMayBeIncomplete:
     "Export may be incomplete: some content was not fully loaded. Please review the result.",
-  exportNoContent: "No content found",
+  exportNoContent: "No content to export",
   copySuccess: "Copied to clipboard",
   copyFailed: "Copy failed",
   exportNeedOpenFirst: "Please open the chat first",
@@ -1418,6 +1448,8 @@ Please output the optimized code block directly, followed by a brief summary of 
   shortcutNotSet: "Not set",
   shortcutRemove: "Remove",
   shortcutsGlobalSearchOpenSettings: "Open Global Search settings",
+  shortcutsSendMessageOpenSettings: "Open send shortcut settings",
+  shortcutSendMessage: "Send message",
 
   // Shortcut Categories
   shortcutCategoryNavigation: "Navigation",
@@ -1839,7 +1871,6 @@ Please output the optimized code block directly, followed by a brief summary of 
   extensionUpdateNoticeWithVersion:
     "Ophel Atlas has been updated to v{version}. Reload this page to keep using the latest version.",
   extensionUpdateNoticeAction: "Reload page",
-  releaseNotesKicker: "What's new",
   releaseNotesTitle: "Ophel Atlas v{version}",
   releaseNotesPublishedOn: "Released on {date}",
   releaseNotesOpen: "What's New",

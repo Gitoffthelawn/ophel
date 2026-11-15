@@ -127,7 +127,7 @@ export class PromptManager {
         this.adapter.findTextarea()
       }
 
-      const result = this.adapter.insertPrompt(content)
+      const result = await this.adapter.insertPrompt(content)
       if (result) {
         rememberQuickQuoteReferencesFromContent(content)
         return true
@@ -411,6 +411,8 @@ export class PromptManager {
   }
 
   submitCurrentInputImmediately(submitShortcut?: "enter" | "ctrlEnter"): boolean {
+    if (!this.adapter.supportsPromptSubmit()) return false
+
     this.syncAiStudioSubmitShortcut(submitShortcut ?? "enter")
 
     const submitSelectors = this.adapter.getSubmitButtonSelectors()
@@ -454,6 +456,8 @@ export class PromptManager {
   }
 
   async submitPrompt(submitShortcut?: "enter" | "ctrlEnter"): Promise<boolean> {
+    if (!this.adapter.supportsPromptSubmit()) return false
+
     this.syncAiStudioSubmitShortcut(submitShortcut ?? "enter")
     const submitSelectors = this.adapter.getSubmitButtonSelectors()
     const editor = this.adapter.getTextareaElement() || this.adapter.findTextarea()

@@ -1,7 +1,7 @@
 {
   "name": "ophel",
   "displayName": "Ophel Atlas - AI 对话结构化与导航工具",
-  "version": "1.3.0",
+  "version": "1.3.3",
   "description": "将 AI 对话转化为可阅读、可导航、可复用的知识内容。通过实时大纲、对话文件夹与 Prompt 词库，让对话告别无限滚动，成为可组织、可沉淀的工作流，适用于高频使用 AI 的学习与工作场景。",
   "author": "urzeye",
   "license": "GPL-3.0-only",
@@ -30,6 +30,7 @@
     "check:bundle-encoding": "tsx scripts/check-bundle-encoding.ts",
     "build": "pnpm prepare:mermaid-assets && pnpm prepare:locale-assets && plasmo build && pnpm check:bundle-encoding",
     "build:firefox": "pnpm prepare:mermaid-assets && pnpm prepare:locale-assets && plasmo build --target=firefox-mv3 && pnpm check:bundle-encoding",
+    "build:safari": "pnpm prepare:mermaid-assets && pnpm prepare:locale-assets && plasmo build --target=safari-mv3 && node scripts/strip-manifest-key.mjs build/safari-mv3-prod && pnpm check:bundle-encoding && node scripts/verify-safari-build.mjs build/safari-mv3-prod",
     "build:all": "pnpm build && pnpm build:firefox",
     "package": "pnpm build && plasmo package",
     "package:firefox": "pnpm build:firefox && node scripts/package-firefox.mjs",
@@ -127,6 +128,7 @@
     ],
     "host_permissions": [
       "https://gemini.google.com/*",
+      "https://notebook.google.com/*",
       "https://business.gemini.google/*",
       "https://aistudio.google.com/*",
       "https://*.googleusercontent.com/*",
@@ -173,6 +175,18 @@
         ]
       }
     ],
+    "overrides": {
+      "safari": {
+        "permissions": [
+          "storage",
+          "alarms",
+          "unlimitedStorage"
+        ],
+        "optional_permissions": [
+          "cookies"
+        ]
+      }
+    },
     "commands": {
       "open-global-url": {
         "suggested_key": {

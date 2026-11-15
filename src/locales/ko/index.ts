@@ -1,3 +1,5 @@
+import { outlineSourceMessages } from "../outline-sources"
+
 export const ko = {
   panelTitle: "Ophel",
 
@@ -174,6 +176,20 @@ export const ko = {
   grant: "허용",
   allowRecommended: "허용(권장)",
   required: "필수",
+  permissionCheckFailed: "권한을 확인할 수 없습니다. 새로고침 후 다시 시도하세요.",
+  safariWebsiteAccess: "웹사이트 접근 권한",
+  safariWebsiteAccessDesc:
+    "WebDAV 동기화, 이미지 및 첨부 파일 내보내기, 사이트 팩 접근에 사용됩니다. Safari에서 필요한 웹사이트만 허용할 수 있습니다.",
+  safariWebsiteAccessManaged: "Safari에서 관리",
+  safariAllWebsitesAllowed: "모든 웹사이트 허용됨",
+  safariWebsiteAccessGuide: "Safari 설정 방법 보기",
+  safariWebsiteAccessStep1: "Safari → 설정 → 확장 프로그램을 열고 Ophel Atlas를 선택하세요.",
+  safariWebsiteAccessStep2:
+    "“웹사이트 편집…”에서 필요한 웹사이트를 “허용”으로 설정하세요. 모든 웹사이트에 접근하려면 “모든 웹사이트에서 항상 허용…”을 클릭하고 확인하세요.",
+  safariWebsiteAccessStep3:
+    "“웹사이트 → Ophel Atlas”에서 권한을 변경하거나 취소할 수 있습니다. 완료 후 Ophel로 돌아와 “상태 새로고침”을 클릭하세요.",
+  safariWebsiteAccessScopeHint:
+    "여기서는 모든 웹사이트 접근 권한만 확인합니다. 모든 웹사이트를 허용하지 않아도 개별적으로 허용한 웹사이트는 사용할 수 있습니다.",
   permissionWebdavAccess: "고급 기능 액세스",
   permissionWebdavAccessDesc:
     "Ophel이 사이트 간 리소스에 액세스할 수 있도록 합니다. WebDAV 동기화, AI 이미지 워터마크 제거, 대화의 이미지/첨부파일 내보내기, 사이트별 승인 없이 Site Pack 실행에 사용됩니다.",
@@ -443,7 +459,8 @@ export const ko = {
   promptDeleteConfirm: "이 프롬프트는 영구적으로 삭제됩니다.",
   promptSettingsTitle: "프롬프트 설정",
   promptSubmitShortcutLabel: "전송 단축키",
-  promptSubmitShortcutDesc: "수동 전송과 프롬프트 자동 전송 모두에 적용됩니다.",
+  promptSubmitShortcutDesc:
+    "채팅 입력창의 전송 키를 선택합니다. Ctrl + Enter로 설정하면 Enter는 줄바꿈에 사용됩니다. 프롬프트 자동 전송과 대기열 전송에도 적용됩니다.",
   promptSubmitShortcutEnter: "Enter",
   promptSubmitShortcutCtrlEnter: "Ctrl + Enter",
   promptDoubleClickSendLabel: "더블클릭으로 프롬프트 전송",
@@ -784,6 +801,12 @@ export const ko = {
   hideStatusWhenReadLabel: "읽지 않았을 때만 완료 표시",
   hideStatusWhenReadDesc:
     "활성화하면 ✅는 탭이 비활성 상태일 때만 표시되며 확인 시 자동으로 숨겨집니다",
+  featureUnavailableOnBrowser: "이 브라우저에서는 이 기능을 사용할 수 없습니다",
+  completionReminderLabel: "완료 알림",
+  completionReminderSoundOnlyDesc:
+    "Safari는 시스템 알림을 지원하지 않습니다. 생성이 완료되면 알림음을 재생할 수 있습니다.",
+  exportPartialSuccess:
+    "텍스트를 내보냈습니다. 첨부 파일 {count}개를 다운로드하지 못했습니다. 압축 파일의 목록을 확인하세요.",
   showNotificationLabel: "데스크톱 알림",
   showNotificationDesc: "생성이 완료되면 시스템 알림 전송",
   notificationSoundLabel: "알림음",
@@ -801,7 +824,10 @@ export const ko = {
   notifyWhenFocusedLabel: "포커스 시에도 알림",
   notifyWhenFocusedDesc: "현재 페이지가 표시 중일 때도 알림 전송",
   autoFocusLabel: "창 자동 전면 표시",
-  autoFocusDesc: "생성이 완료되면 창을 맨 앞으로 가져옴",
+  autoFocusDesc:
+    "생성이 완료되면 이 창으로 돌아오기를 시도합니다. 브라우저가 다른 앱에서의 전환이나 백그라운드 포커스를 제한할 수 있습니다",
+  autoFocusUnsupportedDesc: "Safari는 창을 자동으로 맨 앞으로 가져오는 기능을 지원하지 않습니다.",
+  autoFocusFailed: "창을 맨 앞으로 가져오지 못했습니다. 직접 돌아와 주세요.",
   privacyModeLabel: "탭 제목 숨기기",
   privacyModeDesc: "브라우저 탭 제목을 아래의 가짜 제목으로 바꿉니다. 페이지 내용은 그대로입니다.",
   privacyTitleLabel: "가짜 제목",
@@ -840,9 +866,15 @@ export const ko = {
   outlineScrollTop: "개요 상단으로 스크롤",
   outlineExpandAll: "모두 확장",
   outlineCollapseAll: "모두 접기",
+  outlineLevelTooltip: "H{level}까지 펼치기 · {count}개",
+  outlineLevelQueryTooltip: "사용자 질문만 · {count}개",
+  magicCodexTitle: "팁 및 단축키",
+  magicCodexCollapse: "팁 접기",
+  magicCodexExpand: "팁 펼치기",
   outlineLocateCurrent: "현재 위치 찾기",
   outlineSearch: "개요 검색...",
   outlineSearchResult: "개의 결과",
+  ...outlineSourceMessages["ko"],
   outlineSourceConversation: "대화",
   outlineSourceDocument: "문서",
   outlineSourceSwitchLabel: "개요 출처",
@@ -853,7 +885,8 @@ export const ko = {
   grokSyncingConversations: "대화 목록을 동기화하는 중입니다. 잠시만 기다려 주세요...",
   // Tab Order Settings
   tabOrderSettings: "탭 순서",
-  tabOrderDesc: "패널 탭의 표시 순서 조정 (드래그하여 재정렬)",
+  tabOrderDesc:
+    "드래그하여 정렬합니다. 스위치로 패널 탭을 제어하며, 지원되지 않는 기능은 자동으로 숨겨집니다",
   tabOrderAtLeastOne: "최소 하나의 기능 탭을 유지해야 합니다",
   moveUp: "위로 이동",
   moveDown: "아래로 이동",
@@ -975,9 +1008,6 @@ export const ko = {
     "사이드바에서 대화를 찾지 못했습니다. 사이드바를 열고 다시 시도해 주세요.",
   conversationsSyncResult: "{added}개 대화를 “{folder}”에 동기화했습니다",
   conversationsSyncTargetChanged: "새 대화는 “{folder}”에 저장됩니다",
-  conversationsUnsupportedTitle: "{site} 대화 미지원",
-  conversationsUnsupportedDesc: "사이트 제한으로 대화 목록을 안정적으로 가져올 수 없습니다",
-  conversationsUnsupportedSync: "{site} 대화 동기화는 지원되지 않습니다",
   conversationsLocate: "현재 대화 찾기",
   conversationsLocateSuccess: "현재 대화 위치를 찾았습니다",
   conversationsLocateNotFound: "현재 대화가 추적되지 않았습니다. 동기화 중...",
@@ -1031,7 +1061,7 @@ export const ko = {
   exportFailed: "내보내기 실패",
   exportMayBeIncomplete:
     "내보내기가 불완전할 수 있습니다: 일부 콘텐츠가 완전히 로드되지 않았습니다. 결과를 확인하세요.",
-  exportNoContent: "내용 없음",
+  exportNoContent: "내보낼 내용이 없습니다",
   copySuccess: "클립보드에 복사되었습니다",
   copyFailed: "복사 실패",
   exportNeedOpenFirst: "먼저 대화를 열어주세요",
@@ -1326,6 +1356,8 @@ export const ko = {
   shortcutNotSet: "미설정",
   shortcutRemove: "제거",
   shortcutsGlobalSearchOpenSettings: "전역 검색 설정 열기",
+  shortcutsSendMessageOpenSettings: "전송 단축키 설정 열기",
+  shortcutSendMessage: "메시지 보내기",
 
   // Shortcut Categories
   shortcutCategoryNavigation: "탐색",
@@ -1820,7 +1852,6 @@ export const ko = {
   extensionUpdateNoticeWithVersion:
     "Ophel Atlas가 v{version}(으)로 업데이트되었습니다. 최신 버전을 계속 사용하려면 이 페이지를 새로고침하세요.",
   extensionUpdateNoticeAction: "페이지 새로고침",
-  releaseNotesKicker: "새로운 기능",
   releaseNotesTitle: "Ophel Atlas v{version}",
   releaseNotesPublishedOn: "{date} 출시",
   releaseNotesOpen: "새로운 기능",

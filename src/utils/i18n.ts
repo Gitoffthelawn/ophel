@@ -12,6 +12,7 @@
  */
 
 import { en } from "~locales/en"
+import { getBundledOutlineSourceMessage } from "~locales/outline-sources"
 
 type LocaleMessages = typeof en
 type LocaleResources = Record<string, LocaleMessages>
@@ -93,17 +94,19 @@ export function getEffectiveLanguage(settingLang: string): string {
   return settingLang
 }
 
-export function t(key: string, params?: Record<string, string>): string {
+export function t(key: string, params?: Record<string, string | number>): string {
   const langResources = resources[currentLang]
   const enResources = resources[FALLBACK_LANG]
   let text =
     (langResources?.[key as keyof LocaleMessages] as string) ||
+    getBundledOutlineSourceMessage(currentLang, key) ||
     (enResources[key as keyof LocaleMessages] as string) ||
+    en[key as keyof LocaleMessages] ||
     key
 
   if (params) {
     Object.keys(params).forEach((paramKey) => {
-      text = text.replace(new RegExp(`{${paramKey}}`, "g"), params[paramKey])
+      text = text.replace(new RegExp(`{${paramKey}}`, "g"), String(params[paramKey]))
     })
   }
 

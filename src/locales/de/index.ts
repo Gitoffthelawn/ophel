@@ -1,3 +1,5 @@
+import { outlineSourceMessages } from "../outline-sources"
+
 export const de = {
   panelTitle: "Ophel",
 
@@ -178,6 +180,20 @@ export const de = {
   grant: "Zulassen",
   allowRecommended: "Zulassen (Empfohlen)",
   required: "Erforderlich",
+  permissionCheckFailed: "Berechtigungen konnten nicht geprüft werden. Bitte erneut aktualisieren.",
+  safariWebsiteAccess: "Website-Zugriff",
+  safariWebsiteAccessDesc:
+    "Für WebDAV-Synchronisierung, Bild- und Anhangexporte sowie den Zugriff von Site Packs. In Safari kannst du nur die benötigten Websites erlauben.",
+  safariWebsiteAccessManaged: "Von Safari verwaltet",
+  safariAllWebsitesAllowed: "Alle Websites erlaubt",
+  safariWebsiteAccessGuide: "Safari-Einrichtung anzeigen",
+  safariWebsiteAccessStep1: "Öffne Safari → Einstellungen → Erweiterungen und wähle Ophel Atlas.",
+  safariWebsiteAccessStep2:
+    "Klicke auf „Websites bearbeiten…“ und erlaube die benötigten Websites. Für Zugriff auf alle Websites klicke auf „Auf jeder Website immer erlauben…“ und bestätige.",
+  safariWebsiteAccessStep3:
+    "Unter Websites → Ophel Atlas kannst du den Zugriff ändern oder widerrufen. Kehre dann zu Ophel zurück und klicke auf „Status aktualisieren“.",
+  safariWebsiteAccessScopeHint:
+    "Hier wird nur der Zugriff auf alle Websites geprüft. Einzeln erlaubte Websites bleiben auch ohne Zugriff auf alle Websites verfügbar.",
   permissionWebdavAccess: "Zugriff auf erweiterte Funktionen",
   permissionWebdavAccessDesc:
     "Erlaubt Ophel den Website-übergreifenden Zugriff auf Ressourcen für WebDAV-Synchronisierung, Entfernung von KI-Bildwasserzeichen, Export von Bildern und Anhängen aus Unterhaltungen sowie die Ausführung von Site Packs ohne Abfragen pro Website.",
@@ -450,7 +466,7 @@ export const de = {
   promptSettingsTitle: "Prompt-Einstellungen",
   promptSubmitShortcutLabel: "Sende-Tastenkürzel",
   promptSubmitShortcutDesc:
-    "Gilt sowohl für manuelles Senden als auch für automatisches Senden von Prompts.",
+    "Wähle die Sendetaste für das Chat-Eingabefeld. Bei Ctrl + Enter fügt Enter einen Zeilenumbruch ein. Diese Einstellung gilt auch für den automatischen Prompt-Versand und das Senden aus der Warteschlange.",
   promptSubmitShortcutEnter: "Enter",
   promptSubmitShortcutCtrlEnter: "Ctrl + Enter",
   promptDoubleClickSendLabel: "Prompt per Doppelklick senden",
@@ -795,6 +811,12 @@ export const de = {
   hideStatusWhenReadLabel: "Nur bei ungelesen anzeigen",
   hideStatusWhenReadDesc:
     "Wenn aktiviert, wird ✅ nur angezeigt, wenn der Tab inaktiv ist, und verschwindet beim Anzeigen",
+  featureUnavailableOnBrowser: "Diese Funktion ist in diesem Browser nicht verfügbar",
+  completionReminderLabel: "Erinnerung bei Abschluss",
+  completionReminderSoundOnlyDesc:
+    "Safari unterstützt keine Systembenachrichtigungen. Nach Abschluss der Generierung kann ein Ton abgespielt werden.",
+  exportPartialSuccess:
+    "Text exportiert. {count} Anhänge konnten nicht heruntergeladen werden; siehe Manifest im Archiv.",
   showNotificationLabel: "Desktop-Benachrichtigung",
   showNotificationDesc: "Informieren, wenn die KI fertig ist",
   notificationSoundLabel: "Hinweiston",
@@ -812,7 +834,12 @@ export const de = {
   notifyWhenFocusedLabel: "Auch bei Fokus melden",
   notifyWhenFocusedDesc: "Meldung senden, auch wenn die Seite offen ist",
   autoFocusLabel: "Fenster automatisch fokussieren",
-  autoFocusDesc: "Fenster bei Fertigstellung in den Vordergrund holen",
+  autoFocusDesc:
+    "Nach Abschluss versuchen, zu diesem Fenster zurückzukehren; der Browser kann den Wechsel aus anderen Apps oder den Fokus aus dem Hintergrund einschränken",
+  autoFocusUnsupportedDesc:
+    "Safari unterstützt das automatische Holen des Fensters in den Vordergrund nicht.",
+  autoFocusFailed:
+    "Das Fenster konnte nicht in den Vordergrund gebracht werden. Bitte manuell zurückkehren.",
   privacyModeLabel: "Tab-Titel verbergen",
   privacyModeDesc:
     "Ersetzt den Tab-Titel des Browsers durch den Scheintitel unten. Der Seiteninhalt bleibt unverändert.",
@@ -852,9 +879,15 @@ export const de = {
   outlineScrollTop: "Zum Anfang der Gliederung",
   outlineExpandAll: "Alles ausklappen",
   outlineCollapseAll: "Alles einklappen",
+  outlineLevelTooltip: "Bis H{level} erweitern · {count} Elemente",
+  outlineLevelQueryTooltip: "Nur Benutzerfragen · {count} Elemente",
+  magicCodexTitle: "Tipps & Kurzbefehle",
+  magicCodexCollapse: "Tipps einklappen",
+  magicCodexExpand: "Tipps ausklappen",
   outlineLocateCurrent: "Aktuelle Position finden",
   outlineSearch: "Im Verzeichnis suchen...",
   outlineSearchResult: " Ergebnis(se)",
+  ...outlineSourceMessages["de"],
   outlineSourceConversation: "Chat",
   outlineSourceDocument: "Dokument",
   outlineSourceSwitchLabel: "Gliederungsquelle",
@@ -865,7 +898,8 @@ export const de = {
   grokSyncingConversations: "Chats werden geladen, bitte warten...",
   // Tab Order Settings
   tabOrderSettings: "Reihenfolge der Tabs",
-  tabOrderDesc: "Reihenfolge der Panels (zum Neuordnen ziehen)",
+  tabOrderDesc:
+    "Zum Sortieren ziehen. Schalter steuern Panel-Tabs; nicht unterstützte Funktionen werden automatisch ausgeblendet",
   tabOrderAtLeastOne: "Mindestens ein Funktions-Tab muss aktiviert bleiben",
   moveUp: "Hoch",
   moveDown: "Runter",
@@ -988,11 +1022,6 @@ export const de = {
     "Keine Konversationen in der Seitenleiste erkannt. Öffne die Seitenleiste und versuche es erneut.",
   conversationsSyncResult: "{added} Chats nach „{folder}“ synchronisiert",
   conversationsSyncTargetChanged: "Neue Chats werden in „{folder}“ gespeichert",
-  conversationsUnsupportedTitle: "{site}-Unterhaltungen nicht unterstützt",
-  conversationsUnsupportedDesc:
-    "Aufgrund von Einschränkungen der Website kann die Gesprächsliste nicht zuverlässig geladen werden.",
-  conversationsUnsupportedSync:
-    "Die Synchronisierung von {site}-Unterhaltungen wird nicht unterstützt.",
   conversationsLocate: "Aktuellen finden",
   conversationsLocateSuccess: "Gefunden",
   conversationsLocateNotFound: "Nicht gefunden, synchronisiere...",
@@ -1044,7 +1073,7 @@ export const de = {
   exportFailed: "Fehler",
   exportMayBeIncomplete:
     "Der Export ist möglicherweise unvollständig: Einige Inhalte wurden nicht vollständig geladen. Bitte prüfe das Ergebnis.",
-  exportNoContent: "Leer",
+  exportNoContent: "Kein Inhalt zum Exportieren",
   copySuccess: "Kopiert",
   copyFailed: "Kopie fehlgeschlagen",
   exportNeedOpenFirst: "Zuerst Chat öffnen",
@@ -1335,6 +1364,8 @@ Gib den Code und eine Zusammenfassung der Verbesserungen aus.`,
   shortcutNotSet: "Nicht gesetzt",
   shortcutRemove: "Entfernen",
   shortcutsGlobalSearchOpenSettings: "Einstellungen der globalen Suche öffnen",
+  shortcutsSendMessageOpenSettings: "Einstellungen für das Sende-Tastenkürzel öffnen",
+  shortcutSendMessage: "Nachricht senden",
 
   // Shortcut Categories
   shortcutCategoryNavigation: "Navigation",
@@ -1840,7 +1871,6 @@ Gib den Code und eine Zusammenfassung der Verbesserungen aus.`,
   extensionUpdateNoticeWithVersion:
     "Ophel Atlas wurde auf v{version} aktualisiert. Laden Sie diese Seite neu, um die neueste Version weiter zu verwenden.",
   extensionUpdateNoticeAction: "Seite neu laden",
-  releaseNotesKicker: "Neuigkeiten",
   releaseNotesTitle: "Ophel Atlas v{version}",
   releaseNotesPublishedOn: "Veröffentlicht am {date}",
   releaseNotesOpen: "Neuigkeiten",

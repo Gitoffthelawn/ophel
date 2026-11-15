@@ -1,3 +1,5 @@
+import { outlineSourceMessages } from "../outline-sources"
+
 export const ru = {
   panelTitle: "Ophel",
 
@@ -176,6 +178,20 @@ export const ru = {
   grant: "Разрешить",
   allowRecommended: "Разрешить (рекомендуется)",
   required: "Обязательно",
+  permissionCheckFailed: "Не удалось проверить разрешения. Обновите статус и повторите попытку.",
+  safariWebsiteAccess: "Доступ к сайтам",
+  safariWebsiteAccessDesc:
+    "Используется для синхронизации WebDAV, экспорта изображений и вложений и доступа пакетов сайтов. В Safari можно разрешить только нужные сайты.",
+  safariWebsiteAccessManaged: "Управляется Safari",
+  safariAllWebsitesAllowed: "Все сайты разрешены",
+  safariWebsiteAccessGuide: "Показать инструкции для Safari",
+  safariWebsiteAccessStep1: "Откройте Safari → Настройки → Расширения и выберите Ophel Atlas.",
+  safariWebsiteAccessStep2:
+    "Нажмите «Изменить веб-сайты…» и разрешите нужные сайты. Для доступа ко всем сайтам нажмите «Всегда разрешать на каждом веб-сайте…» и подтвердите.",
+  safariWebsiteAccessStep3:
+    "Изменить или отозвать доступ можно в разделе «Веб-сайты → Ophel Atlas». Затем вернитесь в Ophel и нажмите «Обновить статус».",
+  safariWebsiteAccessScopeHint:
+    "Здесь проверяется только доступ ко всем сайтам. Сайты, разрешённые отдельно, остаются доступны даже без общего разрешения.",
   permissionWebdavAccess: "Доступ к расширенным функциям",
   permissionWebdavAccessDesc:
     "Разрешить Ophel доступ к ресурсам разных сайтов для синхронизации WebDAV, удаления водяных знаков с изображений ИИ, экспорта изображений и вложений из диалогов, а также запуска Site Pack без запросов для каждого сайта.",
@@ -445,7 +461,8 @@ export const ru = {
   promptDeleteConfirm: "Этот промпт будет удалён безвозвратно.",
   promptSettingsTitle: "Настройки промптов",
   promptSubmitShortcutLabel: "Горячая клавиша отправки",
-  promptSubmitShortcutDesc: "Применяется и к ручной отправке, и к автоотправке промптов.",
+  promptSubmitShortcutDesc:
+    "Выберите клавишу отправки в поле ввода чата. При выборе Ctrl + Enter клавиша Enter вставляет перенос строки. Настройка также применяется к автоотправке промптов и отправке из очереди.",
   promptSubmitShortcutEnter: "Enter",
   promptSubmitShortcutCtrlEnter: "Ctrl + Enter",
   promptDoubleClickSendLabel: "Отправлять промпт двойным кликом",
@@ -790,6 +807,12 @@ export const ru = {
   hideStatusWhenReadLabel: "Галочка только для непрочитанных",
   hideStatusWhenReadDesc:
     "При включении ✅ показывается только когда вкладка неактивна и скрывается после просмотра",
+  featureUnavailableOnBrowser: "Эта функция недоступна в этом браузере",
+  completionReminderLabel: "Напоминание о завершении",
+  completionReminderSoundOnlyDesc:
+    "Safari не поддерживает системные уведомления. После завершения генерации можно воспроизвести звук.",
+  exportPartialSuccess:
+    "Текст экспортирован. Не удалось скачать вложения: {count}. См. манифест в архиве.",
   showNotificationLabel: "Уведомление на раб. стол",
   showNotificationDesc: "Сказать, когда ИИ закончит писать",
   notificationSoundLabel: "Звук",
@@ -807,7 +830,10 @@ export const ru = {
   notifyWhenFocusedLabel: "Звук даже в фокусе",
   notifyWhenFocusedDesc: "Пищать, даже если страница открыта",
   autoFocusLabel: "Авто-вывод окна вперед",
-  autoFocusDesc: "Выводить окно вперед в конце",
+  autoFocusDesc:
+    "Пытаться вернуться к этому окну после завершения генерации; браузер может ограничивать переключение из других приложений или фокусировку из фона",
+  autoFocusUnsupportedDesc: "Safari не поддерживает автоматический вывод окна на передний план.",
+  autoFocusFailed: "Не удалось вывести окно на передний план. Вернитесь вручную.",
   privacyModeLabel: "Скрывать заголовок вкладки",
   privacyModeDesc:
     "Заменяет заголовок вкладки браузера на фальшивый заголовок ниже. Содержимое страницы не меняется.",
@@ -847,9 +873,15 @@ export const ru = {
   outlineScrollTop: "В начало структуры",
   outlineExpandAll: "Раскрыть всё",
   outlineCollapseAll: "Свернуть всё",
+  outlineLevelTooltip: "Развернуть до H{level} · {count} элементов",
+  outlineLevelQueryTooltip: "Только вопросы пользователя · {count} элементов",
+  magicCodexTitle: "Советы и горячие клавиши",
+  magicCodexCollapse: "Свернуть советы",
+  magicCodexExpand: "Развернуть советы",
   outlineLocateCurrent: "Найти текущее место",
   outlineSearch: "Поиск в содержании...",
   outlineSearchResult: " совп.",
+  ...outlineSourceMessages["ru"],
   outlineSourceConversation: "Чат",
   outlineSourceDocument: "Документ",
   outlineSourceSwitchLabel: "Источник содержания",
@@ -860,7 +892,8 @@ export const ru = {
   grokSyncingConversations: "Грузим историю, подождите...",
   // Tab Order Settings
   tabOrderSettings: "Порядок вкладок",
-  tabOrderDesc: "Порядок вкладок панели (перетащите для сортировки)",
+  tabOrderDesc:
+    "Перетащите для сортировки. Переключатели управляют вкладками; неподдерживаемые функции скрываются автоматически",
   tabOrderAtLeastOne: "Должна оставаться включенной хотя бы одна вкладка функций",
   moveUp: "Выше",
   moveDown: "Ниже",
@@ -983,10 +1016,6 @@ export const ru = {
     "В боковой панели не найдено разговоров. Откройте боковую панель и повторите попытку.",
   conversationsSyncResult: "Синхронизировано {added} чатов в «{folder}»",
   conversationsSyncTargetChanged: "Новые чаты будут сохраняться в «{folder}»",
-  conversationsUnsupportedTitle: "Диалоги {site} не поддерживаются",
-  conversationsUnsupportedDesc:
-    "Ограничения сайта не позволяют стабильно получать список диалогов.",
-  conversationsUnsupportedSync: "Синхронизация диалогов {site} не поддерживается.",
   conversationsLocate: "Найти текущий",
   conversationsLocateSuccess: "Найдено",
   conversationsLocateNotFound: "Нет в списке, синхро...",
@@ -1038,7 +1067,7 @@ export const ru = {
   exportFailed: "Ошибка",
   exportMayBeIncomplete:
     "Экспорт может быть неполным: часть содержимого не была полностью загружена. Проверьте результат.",
-  exportNoContent: "Пусто",
+  exportNoContent: "Нет содержимого для экспорта",
   copySuccess: "Копировано",
   copyFailed: "Ошибка коп.",
   exportNeedOpenFirst: "Сначала откройте чат",
@@ -1328,6 +1357,8 @@ export const ru = {
   shortcutNotSet: "Не задано",
   shortcutRemove: "Удалить",
   shortcutsGlobalSearchOpenSettings: "Открыть настройки глобального поиска",
+  shortcutsSendMessageOpenSettings: "Открыть настройки горячей клавиши отправки",
+  shortcutSendMessage: "Отправить сообщение",
 
   // Shortcut Categories
   shortcutCategoryNavigation: "Навигация",
@@ -1831,7 +1862,6 @@ export const ru = {
   extensionUpdateNoticeWithVersion:
     "Ophel Atlas обновлён до версии v{version}. Перезагрузите эту страницу, чтобы продолжить пользоваться последней версией.",
   extensionUpdateNoticeAction: "Перезагрузить страницу",
-  releaseNotesKicker: "Что нового",
   releaseNotesTitle: "Ophel Atlas v{version}",
   releaseNotesPublishedOn: "Выпущено {date}",
   releaseNotesOpen: "Что нового",

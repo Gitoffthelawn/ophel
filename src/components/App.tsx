@@ -468,7 +468,9 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
   }, [adapter])
 
   const queueDispatcher = useMemo(() => {
-    return adapter && promptManager ? new QueueDispatcher(adapter, promptManager) : null
+    return adapter?.supportsPromptSubmit() && promptManager
+      ? new QueueDispatcher(adapter, promptManager)
+      : null
   }, [adapter, promptManager])
 
   // QueueDispatcher lifecycle
@@ -2065,16 +2067,11 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
 
         const openPromptsTab = () => {
           persistPanelExpanded(true)
-
-          const tabOrder = settings?.features?.order || DEFAULT_SETTINGS.features.order
-          const promptsTabIndex = tabOrder.indexOf(TAB_IDS.PROMPTS)
-          if (promptsTabIndex >= 0) {
-            window.dispatchEvent(
-              new CustomEvent("ophel:switchTab", {
-                detail: { index: promptsTabIndex },
-              }),
-            )
-          }
+          window.dispatchEvent(
+            new CustomEvent("ophel:switchTab", {
+              detail: { tabId: TAB_IDS.PROMPTS },
+            }),
+          )
         }
 
         const locatePrompt = () => {
@@ -2727,7 +2724,7 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
     if (!isSettingsHydrated || !outlineManager || !adapter || !hasSettings) return
 
     const mode = inlineBookmarkMode || "always"
-    if (!outlineEnabled || mode === "hidden") {
+    if (!outlineEnabled || mode === "hidden" || !adapter.supportsOutlineBookmarks()) {
       InlineBookmarkManager.cleanupInjectedArtifacts()
       return
     }
@@ -2757,7 +2754,11 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
 
   const [isExportDialogOpen, setIsExportDialogOpen] = useState(false)
   // 导出的是当前页面之外的对话（站点支持按 ID 走接口）时记录目标；为空表示导出当前页面的对话
-  const [exportTarget, setExportTarget] = useState<{ id: string; title: string } | null>(null)
+  const [exportTarget, setExportTarget] = useState<{
+    id: string
+    title: string
+    sourceId?: string
+  } | null>(null)
 
   const closeExportDialog = useCallback(() => {
     setIsExportDialogOpen(false)
@@ -2785,9 +2786,15 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
       }
 
       // 用户关闭“导出前显示选项弹窗”时，保持按默认格式一键直出
+      const sourceId = outlineManager?.getActiveSourceId() ?? "conversation"
+      if (route !== "api" && adapter?.hasExportContent(sourceId) === false) {
+        showToast(t("exportNoContent"))
+        return
+      }
+      const sourceTitle = adapter?.getExportTitle(sourceId)
       if (settings.export?.exportShowDialog === false) {
         const format = settings.export?.defaultExportFormat ?? "markdown"
-        const success = await conversationManager.exportConversation(targetId, format)
+        const success = await conversationManager.exportConversation(targetId, format, { sourceId })
         if (!success) {
           showToast(t("exportFailed"))
         }
@@ -2802,11 +2809,19 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
               title:
                 conversationManager.getConversation(targetId)?.title || t("untitledConversation"),
             }
-          : null,
+          : sourceTitle
+            ? { id: targetId, title: sourceTitle, sourceId }
+            : null,
       )
       setIsExportDialogOpen(true)
     },
-    [conversationManager, settings.export?.exportShowDialog, settings.export?.defaultExportFormat],
+    [
+      adapter,
+      outlineManager,
+      conversationManager,
+      settings.export?.exportShowDialog,
+      settings.export?.defaultExportFormat,
+    ],
   )
 
   const handleFloatingToolbarExport = useCallback(
@@ -2825,13 +2840,24 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
         showToast(t("exportNeedOpenFirst"))
         return false
       }
-      const success = await conversationManager.exportConversation(sessionId, format, options)
+      const sourceId = exportTarget?.sourceId ?? outlineManager?.getActiveSourceId()
+      if (
+        conversationManager.getConversationExportRoute(sessionId) !== "api" &&
+        adapter?.hasExportContent(sourceId) === false
+      ) {
+        showToast(t("exportNoContent"))
+        return false
+      }
+      const success = await conversationManager.exportConversation(sessionId, format, {
+        ...options,
+        sourceId,
+      })
       if (!success) {
         showToast(t("exportFailed"))
       }
       return success
     },
-    [conversationManager, exportTarget],
+    [adapter, conversationManager, exportTarget, outlineManager],
   )
 
   // 对话列表菜单通过事件请求导出（带目标对话 ID），工具箱、大纲按钮不带 ID，
@@ -3170,7 +3196,7 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
 
   // Manual send: trigger only when focused element is the chat input
   useEffect(() => {
-    if (!adapter || !promptManager) return
+    if (!adapter || !promptManager || !adapter.supportsPromptSubmit()) return
 
     const insertNewLine = (editor: HTMLElement) => {
       if (editor instanceof HTMLTextAreaElement) {
@@ -3491,7 +3517,7 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
           className={`gh-edge-touch-handle gh-interactive ${edgeSnapState}`}
           aria-label={`${t("expand")} ${t("panelTitle")}`}
           onClick={showEdgePeek}>
-          <SparkleIcon size={16} color="currentColor" />
+          <SparkleIcon size={16} color="brand" />
         </button>
       )}
 
@@ -3542,6 +3568,7 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
       />
 
       <QuickButtons
+        outlineManager={outlineManager}
         adapter={adapter}
         isPanelExpanded={isPanelShown}
         hasUnseenReleaseNotes={

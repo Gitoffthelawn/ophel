@@ -1,3 +1,5 @@
+import { outlineSourceMessages } from "../outline-sources"
+
 export const zhTW = {
   panelTitle: "Ophel",
 
@@ -339,7 +341,8 @@ export const zhTW = {
   promptDeleteConfirm: "該提示詞刪除後無法復原。",
   promptSettingsTitle: "提示詞設定",
   promptSubmitShortcutLabel: "發送快捷鍵",
-  promptSubmitShortcutDesc: "同時套用於手動發送與提示詞自動發送",
+  promptSubmitShortcutDesc:
+    "選擇聊天輸入框的發送按鍵。設為 Ctrl + Enter 時，Enter 用於換行；提示詞自動發送和佇列發送也使用此設定。",
   promptSubmitShortcutEnter: "Enter",
   promptSubmitShortcutCtrlEnter: "Ctrl + Enter",
   promptDoubleClickSendLabel: "雙擊提示詞直接發送",
@@ -676,6 +679,10 @@ export const zhTW = {
   showStatusDesc: "在標籤頁標題中顯示生成狀態圖示（⏳/✅）",
   hideStatusWhenReadLabel: "僅在未讀時顯示完成標記",
   hideStatusWhenReadDesc: "開啟後 ✅ 僅在標籤頁未啟用時顯示，一旦檢視即自動隱藏",
+  featureUnavailableOnBrowser: "此瀏覽器暫不支援此功能",
+  completionReminderLabel: "完成提醒",
+  completionReminderSoundOnlyDesc: "Safari 不支援系統通知；生成完成後可播放提示音。",
+  exportPartialSuccess: "文字已匯出，{count} 個附件未能下載，請查看壓縮檔中的清單。",
   showNotificationLabel: "傳送桌面通知",
   showNotificationDesc: "生成完成時傳送系统通知",
   notificationSoundLabel: "通知聲音",
@@ -693,7 +700,9 @@ export const zhTW = {
   notifyWhenFocusedLabel: "前台時也通知",
   notifyWhenFocusedDesc: "當前頁面可見時也發送通知，而不僅在後台時",
   autoFocusLabel: "完成後切回此視窗",
-  autoFocusDesc: "生成完成時自動將視窗帶回前台",
+  autoFocusDesc: "生成完成時嘗試切回此視窗；瀏覽器可能限制跨應用程式切換或背景聚焦",
+  autoFocusUnsupportedDesc: "Safari 不支援自動將視窗帶回前台",
+  autoFocusFailed: "無法自動切回視窗，請手動返回",
   privacyModeLabel: "隱藏分頁標題",
   privacyModeDesc: "把瀏覽器分頁標題換成下方的偽裝標題，不影響頁面內容",
   privacyTitleLabel: "偽裝標題",
@@ -746,13 +755,19 @@ export const zhTW = {
   outlineLocateCurrent: "定位到當前位置",
   outlineSearch: "搜尋大綱...",
   outlineSearchResult: "個結果",
+  ...outlineSourceMessages["zh-TW"],
   outlineSourceConversation: "對話",
   outlineSourceDocument: "文件",
   outlineSourceSwitchLabel: "大綱來源",
   outlineLevelHint: "級標題",
+  outlineLevelTooltip: "展開至 H{level} 標題 · {count} 項",
+  outlineLevelQueryTooltip: "僅使用者提問 · {count} 項",
+  magicCodexTitle: "快捷技巧與操作",
+  magicCodexCollapse: "收起技巧",
+  magicCodexExpand: "展開技巧",
   // Tab 順序設置
   tabOrderSettings: "面板標籤",
-  tabOrderDesc: "拖動手柄調整面板標籤的順序，用開關顯示或隱藏標籤",
+  tabOrderDesc: "拖動排序。開關控制面板標籤；站點不支援的功能會自動隱藏",
   tabOrderAtLeastOne: "至少保留一個面板標籤",
   moveUp: "上移",
   moveDown: "下移",
@@ -920,9 +935,6 @@ export const zhTW = {
   conversationsSyncNoSidebarItems: "未在側邊欄偵測到對話。請先展開/開啟側邊欄後再試一次。",
   conversationsSyncResult: "已同步 {added} 個對話到「{folder}」",
   conversationsSyncTargetChanged: "後續對話將存入「{folder}」",
-  conversationsUnsupportedTitle: "{site} 對話暫不支援",
-  conversationsUnsupportedDesc: "目前站點限制導致對話列表無法穩定取得",
-  conversationsUnsupportedSync: "{site} 對話暫不支援同步",
   conversationsLocate: "定位當前對話",
   conversationsLocateSuccess: "已定位到當前對話",
   conversationsLocateNotFound: "當前對話未收錄，正在同步...",
@@ -970,7 +982,7 @@ export const zhTW = {
   exportSuccess: "匯出成功",
   exportFailed: "匯出失敗",
   exportMayBeIncomplete: "匯出可能不完整：部分內容未載入完全，請核對結果",
-  exportNoContent: "未找到對話內容",
+  exportNoContent: "暫無可匯出的內容",
   copySuccess: "已複製到剪貼簿",
   copyFailed: "複製失敗",
   exportNeedOpenFirst: "請先打開要匯出的對話",
@@ -1234,6 +1246,20 @@ export const zhTW = {
   required: "必需",
 
   // 可選權限
+  permissionCheckFailed: "檢測失敗，請重新整理後重試",
+  safariWebsiteAccess: "網站存取權限",
+  safariWebsiteAccessDesc:
+    "用於 WebDAV 同步、圖片及附件匯出和適配套件存取。可在 Safari 中只允許所需網站。",
+  safariWebsiteAccessManaged: "由 Safari 管理",
+  safariAllWebsitesAllowed: "已允許所有網站",
+  safariWebsiteAccessGuide: "查看 Safari 設定指引",
+  safariWebsiteAccessStep1: "開啟 Safari → 設定 → 延伸功能，選擇 Ophel Atlas。",
+  safariWebsiteAccessStep2:
+    "按一下「編輯網站…」，將所需網站設為「允許」；如需存取所有網站，按一下「在每個網站上永遠允許…」並確認。",
+  safariWebsiteAccessStep3:
+    "在「網站 → Ophel Atlas」中可調整或撤銷授權。完成後返回 Ophel，按一下「重新整理狀態」。",
+  safariWebsiteAccessScopeHint:
+    "此處只檢測是否允許所有網站；未允許所有網站時，個別授權的網站仍可使用。",
   permissionWebdavAccess: "進階功能權限",
   permissionWebdavAccessDesc:
     "允許 Ophel 跨站存取資源，用於 WebDAV 同步、AI 圖片浮水印移除、匯出對話中的圖片/附件，以及讓適配包無需逐站點授權即可執行",
@@ -1326,6 +1352,8 @@ export const zhTW = {
   shortcutNotSet: "未設置",
   shortcutRemove: "移除",
   shortcutsGlobalSearchOpenSettings: "前往全域搜尋設定",
+  shortcutsSendMessageOpenSettings: "前往發送快捷鍵設定",
+  shortcutSendMessage: "發送訊息",
 
   // 快捷鍵分類
   shortcutCategoryNavigation: "導航",
@@ -1770,7 +1798,6 @@ export const zhTW = {
   extensionUpdateNoticeWithVersion:
     "Ophel Atlas 已更新至 v{version}。重新整理目前頁面後即可繼續使用最新版本。",
   extensionUpdateNoticeAction: "重新整理頁面",
-  releaseNotesKicker: "版本更新",
   releaseNotesTitle: "Ophel Atlas v{version} 更新",
   releaseNotesPublishedOn: "發佈於 {date}",
   releaseNotesOpen: "查看更新日誌",

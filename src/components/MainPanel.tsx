@@ -1,18 +1,9 @@
-import React, {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react"
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 
 import type { SiteAdapter } from "~adapters/base"
 import {
   createFeatureCapabilitiesFromSignature,
   getFeatureCapabilitiesSignature,
-  type SitePackCapability,
 } from "~adapters/feature-capabilities"
 import {
   AnchorIcon,
@@ -31,13 +22,14 @@ import {
   ThemeLightIcon,
 } from "~components/icons"
 import { SparkleIcon } from "~components/icons/SparkleIcon"
-import { TAB_DEFINITIONS, TAB_IDS, type TabId, isBuiltinSiteId } from "~constants"
+import { TAB_IDS, getVisiblePanelTabIds, type TabId } from "~constants"
 import { isMacOS } from "~constants/shortcuts"
 import type { ConversationManager } from "~core/conversation-manager"
 import type { OutlineManager } from "~core/outline-manager"
 import type { PromptManager } from "~core/prompt-manager"
 import type { ThemeTransitionOrigin } from "~core/theme-manager"
 import { useDraggable } from "~hooks/useDraggable"
+import { useOutlineNavigation } from "~hooks/useOutlineNavigation"
 import { useSupportedAiPlatforms } from "~hooks/useSupportedAiPlatforms"
 import { useSettingsStore } from "~stores/settings-store"
 import {
@@ -144,12 +136,6 @@ const HOVER_WIDTH_RELEASE_DELAY_MS = 160
 const HEADER_PRESS_HINT_DELAY_MS = 450
 const HEADER_PRESS_HINT_MOVE_TOLERANCE = 6
 
-const PANEL_TAB_CAPABILITIES: Partial<Record<string, SitePackCapability>> = {
-  [TAB_IDS.PROMPTS]: "prompt-insert",
-  [TAB_IDS.CONVERSATIONS]: "conversation-list",
-  [TAB_IDS.OUTLINE]: "outline",
-}
-
 const clampPanelWidth = (value: number) =>
   Math.min(PANEL_MAX_WIDTH, Math.max(PANEL_MIN_WIDTH, Math.round(value)))
 
@@ -202,33 +188,15 @@ export const MainPanel: React.FC<MainPanelProps> = ({
     () => createFeatureCapabilitiesFromSignature(featureCapabilitiesSignature),
     [featureCapabilitiesSignature],
   )
-  const enforceFeatureCapabilities = Boolean(adapter && !isBuiltinSiteId(siteId))
+  const enforceFeatureCapabilities = adapter?.getFeatureCapabilityPolicy() === "strict"
   const visibleTabs = useMemo(
     () =>
-      tabOrder.filter((tabId) => {
-        if (!TAB_DEFINITIONS[tabId as TabId]) {
-          return false
-        }
-        if (tabId === TAB_IDS.PROMPTS && currentSettings.features?.prompts?.enabled === false) {
-          return false
-        }
-        if (
-          tabId === TAB_IDS.CONVERSATIONS &&
-          currentSettings.features?.conversations?.enabled === false
-        ) {
-          return false
-        }
-        if (tabId === TAB_IDS.OUTLINE && currentSettings.features?.outline?.enabled === false) {
-          return false
-        }
-
-        const requiredCapability = PANEL_TAB_CAPABILITIES[tabId]
-        return (
-          !enforceFeatureCapabilities ||
-          !requiredCapability ||
-          featureCapabilities.has(requiredCapability)
-        )
-      }),
+      getVisiblePanelTabIds(
+        tabOrder,
+        currentSettings.features,
+        featureCapabilities,
+        enforceFeatureCapabilities,
+      ),
     [currentSettings.features, enforceFeatureCapabilities, featureCapabilities, tabOrder],
   )
   const canOpenNewTab = !enforceFeatureCapabilities || featureCapabilities.has("new-chat")
@@ -263,9 +231,8 @@ export const MainPanel: React.FC<MainPanelProps> = ({
     resolvedThemeMode === "light"
       ? siteTheme.lightStyleId || "google-gradient"
       : siteTheme.darkStyleId || "classic-dark"
-  // 浅色模式：currentColor，跟随 .gh-panel-header 的 --gh-header-text（浅色头部背景的主题为深色）
-  // 深色模式：深色纯色 header → 品牌渐变，美观且对比鲜明
-  const panelSparkleColor = resolvedThemeMode === "dark" ? "brand" : "currentColor"
+  // 面板顶栏采用 macOS 同调微染表面，品牌色彩集中体现在左侧星芒徽标上
+  const panelSparkleColor = "brand"
   const currentCustomStyle = Array.isArray(currentSettings.theme?.customStyles)
     ? currentSettings.theme.customStyles.find((style) => style.id === currentThemeStyleId)
     : null
@@ -885,7 +852,7 @@ export const MainPanel: React.FC<MainPanelProps> = ({
   }, [])
 
   // 初始化 activeTab（先用默认值，等 settings 加载后更新）
-  const [activeTab, setActiveTab] = useState<string>(() =>
+  const [activeTab, setActiveTab] = useState<TabId | "">(() =>
     visibleTabs.includes(TAB_IDS.PROMPTS) ? TAB_IDS.PROMPTS : visibleTabs[0] ?? "",
   )
   const [isInitialized, setIsInitialized] = useState(false)
@@ -903,7 +870,7 @@ export const MainPanel: React.FC<MainPanelProps> = ({
 
   // 当设置或能力变化时，如果当前 activeTab 不可见，则切换到首个可见 tab
   useEffect(() => {
-    if (isInitialized && !visibleTabs.includes(activeTab)) {
+    if (isInitialized && (!activeTab || !visibleTabs.includes(activeTab))) {
       setActiveTab(visibleTabs[0] ?? "")
     }
   }, [visibleTabs, isInitialized, activeTab])
@@ -921,10 +888,10 @@ export const MainPanel: React.FC<MainPanelProps> = ({
       }
     }
 
-    const handleSwitchTab = (e: CustomEvent<{ index: number }>) => {
-      const idx = e.detail?.index
-      if (typeof idx === "number" && visibleTabs[idx]) {
-        setActiveTab(visibleTabs[idx])
+    const handleSwitchTab = (e: CustomEvent<{ tabId: TabId }>) => {
+      const tabId = e.detail?.tabId
+      if (tabId && visibleTabs.includes(tabId)) {
+        setActiveTab(tabId)
       }
     }
 
@@ -976,7 +943,12 @@ export const MainPanel: React.FC<MainPanelProps> = ({
   }, [getPanelInteractionRoots, isDrawer, isOpen, onClose])
 
   // === 锚点状态（使用全局存储） ===
-  const anchorPosition = useSyncExternalStore(anchorStore.subscribe, anchorStore.getSnapshot)
+  const {
+    anchorPosition,
+    isSourceNavigation,
+    canNavigate,
+    navigate: navigateSource,
+  } = useOutlineNavigation(outlineManager)
   const hasAnchor = anchorPosition !== null
   // 使用递增 id 而非 boolean，确保快速连续点击时每次都能重播动画
   const [anchorTapId, setAnchorTapId] = useState(0)
@@ -994,6 +966,10 @@ export const MainPanel: React.FC<MainPanelProps> = ({
 
   // 滚动到顶部（自动记录当前位置为锚点，使用 HistoryLoader 加载全部历史）
   const scrollToTop = useCallback(async () => {
+    if (isSourceNavigation) {
+      await navigateSource("top")
+      return
+    }
     await withAnchorOp(async (signal) => {
       // 遮罩延迟显示
       const OVERLAY_DELAY_MS = 1600
@@ -1053,7 +1029,7 @@ export const MainPanel: React.FC<MainPanelProps> = ({
         }
       }
     })
-  }, [adapter])
+  }, [adapter, isSourceNavigation, navigateSource])
 
   // 停止加载
   const stopLoading = useCallback(() => {
@@ -1062,6 +1038,10 @@ export const MainPanel: React.FC<MainPanelProps> = ({
 
   // 滚动到底部（自动记录当前位置为锚点）
   const scrollToBottom = useCallback(async () => {
+    if (isSourceNavigation) {
+      await navigateSource("bottom")
+      return
+    }
     await withAnchorOp(async () => {
       const { previousScrollTop, container } = await smartScrollToBottom(adapter || null)
       // 已在底部时不覆盖锚点，避免重复点击丢失原位置
@@ -1070,10 +1050,14 @@ export const MainPanel: React.FC<MainPanelProps> = ({
         anchorStore.set(previousScrollTop)
       }
     })
-  }, [adapter])
+  }, [adapter, isSourceNavigation, navigateSource])
 
   // 跳转到锚点（实现位置交换，支持来回跳转）
   const goToAnchor = useCallback(async () => {
+    if (isSourceNavigation) {
+      if (await navigateSource("anchor")) setAnchorTapId((id) => id + 1)
+      return
+    }
     await withAnchorOp(async () => {
       const savedAnchor = anchorStore.get()
       if (savedAnchor === null) return
@@ -1091,13 +1075,17 @@ export const MainPanel: React.FC<MainPanelProps> = ({
       // 交换位置
       anchorStore.set(currentPos)
     })
-  }, [adapter])
+  }, [adapter, isSourceNavigation, navigateSource])
 
   // 记录锚点位置（每次跳转大纲时调用）
   const saveAnchor = useCallback(async () => {
+    if (isSourceNavigation) {
+      await navigateSource("save")
+      return
+    }
     const scrollInfo = await getScrollInfo(adapter || null)
     anchorStore.set(scrollInfo.scrollTop)
-  }, [adapter])
+  }, [adapter, isSourceNavigation, navigateSource])
 
   const flushPendingResizeWidth = useCallback(() => {
     resizeFrameRef.current = null
@@ -1371,7 +1359,7 @@ export const MainPanel: React.FC<MainPanelProps> = ({
     })
   }
 
-  const handlePanelTabClick = (tab: string) => {
+  const handlePanelTabClick = (tab: TabId) => {
     if (suppressPanelTabClickRef.current) {
       return
     }
@@ -1379,7 +1367,7 @@ export const MainPanel: React.FC<MainPanelProps> = ({
     setActiveTab(tab)
   }
 
-  const handlePanelTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, tab: string) => {
+  const handlePanelTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, tab: TabId) => {
     if (suppressPanelTabClickRef.current || visibleTabs.length === 0) {
       return
     }
@@ -1389,7 +1377,7 @@ export const MainPanel: React.FC<MainPanelProps> = ({
       return
     }
 
-    let nextTab: string | null = null
+    let nextTab: TabId | null = null
     if (event.key === "ArrowLeft") {
       nextTab = visibleTabs[(currentIndex - 1 + visibleTabs.length) % visibleTabs.length]
     } else if (event.key === "ArrowRight") {
@@ -1443,6 +1431,7 @@ export const MainPanel: React.FC<MainPanelProps> = ({
         data-panel-hover-width-active={isHoverWidthPreviewActive ? "true" : undefined}
         data-panel-base-width={basePanelWidth}
         data-panel-anchor-side={panelAnchorSide}
+        data-panel-compact={panelWidth <= 340 ? "true" : undefined}
         data-panel-narrow={panelWidth < 280 ? "true" : undefined}
         style={panelStyle}>
         {/* 自定义 CSS 注入：根据当前站点的样式 ID 查找自定义样式 */}
@@ -1487,7 +1476,7 @@ export const MainPanel: React.FC<MainPanelProps> = ({
               onClick={onOpenReleaseNotes ? handleBrandClick : undefined}
               onKeyDown={onOpenReleaseNotes ? handleBrandKeyDown : undefined}>
               <div className="gh-panel-brand-mark">
-                <SparkleIcon size={18} color={panelSparkleColor} />
+                <SparkleIcon size={16} color={panelSparkleColor} />
                 {hasUnseenReleaseNotes && (
                   <span className="gh-panel-brand-unread" aria-hidden="true" />
                 )}
@@ -1540,7 +1529,9 @@ export const MainPanel: React.FC<MainPanelProps> = ({
             {onThemeToggle && (
               <Tooltip content={t("toggleTheme")}>
                 <button
+                  id="theme-toggle-btn"
                   type="button"
+                  aria-label={t("toggleTheme")}
                   onClick={(event) => {
                     onThemeToggle?.(getButtonCenter(event.currentTarget))
                   }}
@@ -1555,6 +1546,7 @@ export const MainPanel: React.FC<MainPanelProps> = ({
               <Tooltip content={t("newTabTooltip")}>
                 <button
                   type="button"
+                  aria-label={t("newTabTooltip")}
                   onClick={() => window.open(window.location.origin, "_blank")}
                   className="gh-header-icon-btn">
                   <NewTabIcon size={14} />
@@ -1566,6 +1558,7 @@ export const MainPanel: React.FC<MainPanelProps> = ({
             <Tooltip content={t("tabSettings")}>
               <button
                 type="button"
+                aria-label={t("tabSettings")}
                 data-tip-target="settings-btn"
                 onClick={() => {
                   onOpenSettings?.()
@@ -1653,7 +1646,7 @@ export const MainPanel: React.FC<MainPanelProps> = ({
         )}
 
         {/* Content - 内容区 */}
-        {visibleTabs.includes(activeTab) && (
+        {activeTab !== "" && visibleTabs.includes(activeTab) && (
           <div
             id={`gh-panel-tabpanel-${activeTab}`}
             className="gh-panel-content"
@@ -1685,6 +1678,10 @@ export const MainPanel: React.FC<MainPanelProps> = ({
                 onJumpBefore={saveAnchor}
                 onJumped={onNavigate}
                 showUserQueryToggle={canShowOutlineUserQueries}
+                allowBookmarks={adapter?.supportsOutlineBookmarks() ?? true}
+                allowConversationExport={
+                  !enforceFeatureCapabilities || featureCapabilities.has("export-basic")
+                }
               />
             )}
           </div>
@@ -1700,6 +1697,7 @@ export const MainPanel: React.FC<MainPanelProps> = ({
             <button
               type="button"
               className="gh-interactive scroll-nav-btn gh-panel-footer-action"
+              disabled={!canNavigate}
               onClick={runPageJump(scrollToTop)}>
               <ScrollTopIcon size={14} />
               <span>{t("scrollTop")}</span>
@@ -1715,7 +1713,7 @@ export const MainPanel: React.FC<MainPanelProps> = ({
               type="button"
               className="gh-interactive scroll-nav-btn anchor-btn gh-panel-footer-anchor"
               onClick={runPageJump(goToAnchor)}
-              disabled={!hasAnchor}>
+              disabled={!hasAnchor || !canNavigate}>
               {/* 动画目标：独立于按钮的 inline transform，key 变化强制重新挂载以重播动画 */}
               <span
                 key={anchorTapId}
@@ -1736,6 +1734,7 @@ export const MainPanel: React.FC<MainPanelProps> = ({
             <button
               type="button"
               className="gh-interactive scroll-nav-btn gh-panel-footer-action"
+              disabled={!canNavigate}
               onClick={runPageJump(scrollToBottom)}>
               <ScrollBottomIcon size={14} />
               <span>{t("scrollBottom")}</span>

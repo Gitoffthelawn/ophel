@@ -1,3 +1,5 @@
+import { outlineSourceMessages } from "../outline-sources"
+
 export const fr = {
   panelTitle: "Ophel",
 
@@ -180,6 +182,20 @@ export const fr = {
   grant: "Accorder",
   allowRecommended: "Autoriser (Recommandé)",
   required: "Requis",
+  permissionCheckFailed: "Impossible de vérifier les autorisations. Actualisez pour réessayer.",
+  safariWebsiteAccess: "Accès aux sites web",
+  safariWebsiteAccessDesc:
+    "Utilisé pour la synchronisation WebDAV, l’export d’images et de pièces jointes et l’accès des Site Packs. Dans Safari, vous pouvez autoriser uniquement les sites nécessaires.",
+  safariWebsiteAccessManaged: "Géré par Safari",
+  safariAllWebsitesAllowed: "Tous les sites autorisés",
+  safariWebsiteAccessGuide: "Voir les instructions Safari",
+  safariWebsiteAccessStep1: "Ouvrez Safari → Réglages → Extensions et sélectionnez Ophel Atlas.",
+  safariWebsiteAccessStep2:
+    "Cliquez sur « Modifier les sites web… » et autorisez les sites nécessaires. Pour accéder à tous les sites, cliquez sur « Toujours autoriser sur chaque site web… » et confirmez.",
+  safariWebsiteAccessStep3:
+    "Vous pouvez modifier ou révoquer l’accès dans Sites web → Ophel Atlas. Revenez ensuite dans Ophel et cliquez sur « Actualiser l’état ».",
+  safariWebsiteAccessScopeHint:
+    "Seul l’accès à tous les sites est vérifié ici. Les sites autorisés individuellement restent accessibles même sans autorisation globale.",
   permissionWebdavAccess: "Accès aux Fonctions Avancées",
   permissionWebdavAccessDesc:
     "Autoriser Ophel à accéder aux ressources de différents sites pour la synchronisation WebDAV, la suppression des filigranes des images IA, l'export des images et pièces jointes des conversations et l'exécution des Site Packs sans demande par site.",
@@ -452,7 +468,8 @@ export const fr = {
   promptDeleteConfirm: "Ce prompt sera définitivement supprimé.",
   promptSettingsTitle: "Paramètres des prompts",
   promptSubmitShortcutLabel: "Raccourci d'envoi",
-  promptSubmitShortcutDesc: "S'applique à l'envoi manuel et à l'envoi automatique des prompts.",
+  promptSubmitShortcutDesc:
+    "Choisissez la touche d’envoi dans le champ de saisie du chat. Avec Ctrl + Enter, Enter insère un saut de ligne. Ce réglage s’applique aussi à l’envoi automatique des prompts et depuis la file d’attente.",
   promptSubmitShortcutEnter: "Enter",
   promptSubmitShortcutCtrlEnter: "Ctrl + Enter",
   promptDoubleClickSendLabel: "Envoyer le prompt en double-cliquant",
@@ -798,6 +815,12 @@ export const fr = {
   hideStatusWhenReadLabel: "Afficher ✅ seulement si non lu",
   hideStatusWhenReadDesc:
     "Activé, ✅ s'affiche uniquement quand l'onglet est inactif et disparaît dès consultation",
+  featureUnavailableOnBrowser: "Cette fonction n’est pas disponible dans ce navigateur",
+  completionReminderLabel: "Rappel de fin",
+  completionReminderSoundOnlyDesc:
+    "Safari ne prend pas en charge les notifications système. Vous pouvez jouer un son à la fin de la génération.",
+  exportPartialSuccess:
+    "Texte exporté. Impossible de télécharger {count} pièces jointes ; consultez le manifeste dans l’archive.",
   showNotificationLabel: "Notification de Bureau",
   showNotificationDesc: "Prévenir quand l'IA a fini d'écrire",
   notificationSoundLabel: "Son d'Alerte",
@@ -815,7 +838,11 @@ export const fr = {
   notifyWhenFocusedLabel: "Alerter Même Avec Focus",
   notifyWhenFocusedDesc: "Envoyer l'alerte même si vous voyez la page",
   autoFocusLabel: "Auto Mettre la Fenêtre au Premier Plan",
-  autoFocusDesc: "Ramener au premier plan à la fin",
+  autoFocusDesc:
+    "Essayer de revenir à cette fenêtre à la fin de la génération ; le navigateur peut limiter le passage depuis d’autres apps ou la mise au premier plan en arrière-plan",
+  autoFocusUnsupportedDesc:
+    "Safari ne prend pas en charge le retour automatique de la fenêtre au premier plan.",
+  autoFocusFailed: "Impossible de ramener la fenêtre au premier plan. Revenez manuellement.",
   privacyModeLabel: "Masquer le titre de l'onglet",
   privacyModeDesc:
     "Remplace le titre de l'onglet du navigateur par le titre leurre ci-dessous. Le contenu de la page ne change pas.",
@@ -855,9 +882,15 @@ export const fr = {
   outlineScrollTop: "Aller en haut du plan",
   outlineExpandAll: "Tout étendre",
   outlineCollapseAll: "Tout replier",
+  outlineLevelTooltip: "Développer jusqu'à H{level} · {count} éléments",
+  outlineLevelQueryTooltip: "Questions utilisateur uniquement · {count} éléments",
+  magicCodexTitle: "Astuces et raccourcis",
+  magicCodexCollapse: "Réduire les astuces",
+  magicCodexExpand: "Développer les astuces",
   outlineLocateCurrent: "Localiser position actuelle",
   outlineSearch: "Chercher dans le sommaire...",
   outlineSearchResult: " résultat(s)",
+  ...outlineSourceMessages["fr"],
   outlineSourceConversation: "Chat",
   outlineSourceDocument: "Document",
   outlineSourceSwitchLabel: "Source du sommaire",
@@ -868,7 +901,8 @@ export const fr = {
   grokSyncingConversations: "Synchronisation des chats, attendez...",
   // Tab Order Settings
   tabOrderSettings: "Ordre des onglets",
-  tabOrderDesc: "Ordre des onglets du panneau (glisser pour réorganiser)",
+  tabOrderDesc:
+    "Glissez pour réorganiser. Les interrupteurs contrôlent les onglets ; les fonctions non prises en charge sont masquées automatiquement",
   tabOrderAtLeastOne: "Au moins un onglet de fonctionnalité doit rester activé",
   moveUp: "Monter",
   moveDown: "Descendre",
@@ -990,11 +1024,6 @@ export const fr = {
     "Aucune conversation détectée dans la barre latérale. Ouvrez-la puis réessayez.",
   conversationsSyncResult: "{added} chats synchronisés dans « {folder} »",
   conversationsSyncTargetChanged: "Les nouveaux chats iront dans « {folder} »",
-  conversationsUnsupportedTitle: "Conversations {site} non prises en charge",
-  conversationsUnsupportedDesc:
-    "Les restrictions du site empêchent d'obtenir de façon stable la liste des conversations.",
-  conversationsUnsupportedSync:
-    "La synchronisation des conversations {site} n'est pas prise en charge.",
   conversationsLocate: "Localiser actuel",
   conversationsLocateSuccess: "Trouvé",
   conversationsLocateNotFound: "Non trouvé, synchronisation...",
@@ -1046,7 +1075,7 @@ export const fr = {
   exportFailed: "Échec",
   exportMayBeIncomplete:
     "L'exportation peut être incomplète : une partie du contenu n'a pas été entièrement chargée. Vérifiez le résultat.",
-  exportNoContent: "Vide",
+  exportNoContent: "Aucun contenu à exporter",
   copySuccess: "Copié",
   copyFailed: "Échec copie",
   exportNeedOpenFirst: "Ouvrez le chat d'abord",
@@ -1339,6 +1368,8 @@ Donnez le code puis un résumé des améliorations.`,
   shortcutNotSet: "Non défini",
   shortcutRemove: "Supprimer",
   shortcutsGlobalSearchOpenSettings: "Ouvrir les paramètres de la recherche globale",
+  shortcutsSendMessageOpenSettings: "Ouvrir les paramètres du raccourci d’envoi",
+  shortcutSendMessage: "Envoyer un message",
 
   // Shortcut Categories
   shortcutCategoryNavigation: "Navigation",
@@ -1849,7 +1880,6 @@ Donnez le code puis un résumé des améliorations.`,
   extensionUpdateNoticeWithVersion:
     "Ophel Atlas a été mis à jour vers la version v{version}. Rechargez cette page pour continuer à utiliser la dernière version.",
   extensionUpdateNoticeAction: "Recharger la page",
-  releaseNotesKicker: "Nouveautés",
   releaseNotesTitle: "Ophel Atlas v{version}",
   releaseNotesPublishedOn: "Publié le {date}",
   releaseNotesOpen: "Nouveautés",
