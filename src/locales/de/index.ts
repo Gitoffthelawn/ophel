@@ -19,6 +19,26 @@ export const de = {
     "Mit einem Klick auf die Schaltfläche oben bestätigst du, dass du das Obige gelesen, verstanden und akzeptiert hast.",
   disclaimerContribute: "Mitwirken",
 
+  // Erste Panel-Tour
+  onboardingTourAriaLabel: "Panel-Tour",
+  onboardingTourStepOf: "Schritt {current} von {total}",
+  onboardingTourOutlineTitle: "Verzeichnis",
+  onboardingTourOutlineDesc:
+    "Analysiert die Gesprächsstruktur live. Ein Klick springt zur Stelle – mit Suche und Lesezeichen.",
+  onboardingTourConversationsTitle: "Chats",
+  onboardingTourConversationsDesc:
+    "Chats der Seite werden hier automatisch synchronisiert. Mit Ordnern und Tags ordnen, jederzeit wiederfinden.",
+  onboardingTourPromptsTitle: "Prompt-Bibliothek",
+  onboardingTourPromptsDesc:
+    "Häufige Prompts als Vorlagen speichern und per Klick einfügen – mit Variablen und Warteschlangen-Versand.",
+  onboardingTourSettingsTitle: "Einstellungen",
+  onboardingTourSettingsDesc:
+    "Designs, Tastenkürzel, Backup und Site-Anpassungen liegen hinter diesem Zahnrad.",
+  onboardingTourSkip: "Überspringen",
+  onboardingTourPrev: "Zurück",
+  onboardingTourNext: "Weiter",
+  onboardingTourDone: "Loslegen",
+
   tabPrompts: "Prompt-Bibliothek",
   tabSettings: "Einstellungen",
 
@@ -107,6 +127,15 @@ export const de = {
   sitePacksPermissionDenied:
     'Der Site-Zugriff für "{name}" wurde nicht gewährt; das Paket bleibt deaktiviert.',
   sitePacksPermissionReviewTitle: "Wiederhergestellte Site-Packs erneut autorisieren",
+  sitePacksPermissionAllUrlsHint:
+    "Aktivieren, um Site-Packs ohne Einzelabfrage pro Website auszuführen und zu verhindern, dass der Browser Ophel bei Updates mit neuen Websites deaktiviert.",
+  sitePacksPermissionAllowAll: "Zugriff auf alle Websites gewähren",
+  sitePacksPermissionAllUrlsCancelled:
+    "Zugriff auf alle Websites wurde nicht gewährt. Sie können oben weiterhin nur diese Website zulassen.",
+  sitePacksAllUrlsBannerDesc:
+    "Site-Packs und eigene Websites ohne Einzelabfragen einrichten und verhindern, dass der Browser Ophel bei Updates mit neuen Websites automatisch deaktiviert.",
+  sitePacksEnableAdvancedAccess: "Jetzt aktivieren",
+  sitePacksAuthorizeAllAction: "Erweiterten Zugriff aktivieren (Alle)",
   sitePacksInvalidFile: "Diese JSON-Datei ist kein gültiges SitePack.",
   sitePacksValidationErrorsTitle: "Validierungsdetails",
   sitePacksStoredIssuesTitle: "Probleme gespeicherter Pakete",
@@ -156,7 +185,7 @@ export const de = {
 
   pageContentPageDesc: "Seitenlayout und Inhaltsanzeige anpassen",
   backupPageDesc: "Datensicherung, Cloud-Synchronisierung und Berechtigungen verwalten",
-  aboutPageDesc: "KI-Vorteile, greifbar nah.",
+  aboutPageDesc: "Jeder Prompt hinterlässt eine Spur",
   tsPlasmoDesc: "Framework für Browser-Erweiterungen",
   tsReactDesc: "UI-Bibliothek",
   tsTypescriptDesc: "Typsicheres JavaScript",
@@ -194,9 +223,10 @@ export const de = {
     "Unter Websites → Ophel Atlas kannst du den Zugriff ändern oder widerrufen. Kehre dann zu Ophel zurück und klicke auf „Status aktualisieren“.",
   safariWebsiteAccessScopeHint:
     "Hier wird nur der Zugriff auf alle Websites geprüft. Einzeln erlaubte Websites bleiben auch ohne Zugriff auf alle Websites verfügbar.",
+  permissionStronglyRecommended: "Stark empfohlen",
   permissionWebdavAccess: "Zugriff auf erweiterte Funktionen",
   permissionWebdavAccessDesc:
-    "Erlaubt Ophel den Website-übergreifenden Zugriff auf Ressourcen für WebDAV-Synchronisierung, Entfernung von KI-Bildwasserzeichen, Export von Bildern und Anhängen aus Unterhaltungen sowie die Ausführung von Site Packs ohne Abfragen pro Website.",
+    "Erlaubt Ophel den Website-übergreifenden Zugriff für WebDAV-Synchronisierung, Wasserzeichen-Entfernung, Export von Bildern und Anhängen, Site-Packs ohne Einzelabfragen sowie Schutz vor automatischer Deaktivierung bei Updates mit neuen Websites.",
 
   // Required permissions
   permissionStorage: "Speicher",
@@ -474,6 +504,7 @@ export const de = {
     "Wenn aktiviert, sendet ein Doppelklick den Prompt direkt. Prompts mit Variablen werden nach dem Bestätigen gesendet.",
   promptSent: "Prompt gesendet",
   promptSendFailed: "Senden fehlgeschlagen, Prompt bleibt im Eingabefeld",
+  promptClearFailed: "Das Eingabefeld konnte nicht geleert werden. Bitte manuell leeren.",
   promptQueued: "{count} Prompt(s) zur Warteschlange hinzugefügt",
   promptAddToQueue: "Zur Warteschlange hinzufügen",
   promptSplitLinesToQueue: "Zeilen trennen und zur Warteschlange hinzufügen",
@@ -783,6 +814,7 @@ export const de = {
     "Passt die Breite der Chatseite in Echtzeit an. Bei aktiviertem intelligentem Ausweichen macht die Seite Platz für das geöffnete Panel, daher kann die tatsächliche Breite etwas kleiner sein.",
   panelAvoidanceTitle: "Intelligentes Ausweichen",
   betaBadge: "Beta",
+  settingsAdvancedToggle: "Erweiterte Optionen",
   panelAvoidanceDesc:
     "Passt den Inhaltsbereich der aktuellen Website automatisch an, solange das Panel geöffnet ist; auf schmalen Bildschirmen deaktiviert.",
   widthValue: "Breite",
@@ -998,6 +1030,17 @@ export const de = {
   conversationsSync: "Synchro",
   conversationsSyncTooltip: "Neue Chats dieser Seite importieren",
   conversationsSyncing: "Synchronisierung...",
+  conversationsInitialSyncTitle: "Erster Abgleich des Gesprächsverlaufs",
+  conversationsSyncProgress: "{count} Gespräche eingelesen",
+  conversationsSyncSaving: "Gespräche werden gespeichert…",
+  conversationsSyncStop: "Abbrechen",
+  conversationsSyncStopping: "Wird abgebrochen…",
+  conversationsInitialSyncComplete: "Erster Abgleich abgeschlossen: {count} Gespräche eingelesen",
+  conversationsSyncPartial:
+    "{count} Gespräche gespeichert. Abgleich unvollständig; bitte erneut synchronisieren.",
+  conversationsSyncCancelled: "Abgleich abgebrochen. {count} Gespräche bleiben erhalten.",
+  conversationsSyncFailed:
+    "Abgleich fehlgeschlagen. {count} Gespräche bleiben erhalten; bitte erneut versuchen.",
   conversationsSynced: "Fertig",
   conversationsAddFolder: "Ordner",
   conversationsOpenInNewTab: "In neuem Tab öffnen",
@@ -1014,10 +1057,10 @@ export const de = {
   conversationsIcon: "Symbol",
   conversationsFolderName: "Ordnername",
   conversationsFolderNamePlaceholder: "Name eingeben...",
-  conversationsSyncEmpty: "Keine Chats gefunden",
+
   conversationsSyncNoChange: "„{folder}“ ist aktuell",
   conversationsSyncUpdated: "{updated} Chats aktualisiert",
-  conversationsSyncRemoved: "{removed} lokale Einträge entfernt",
+
   conversationsSyncNoSidebarItems:
     "Keine Konversationen in der Seitenleiste erkannt. Öffne die Seitenleiste und versuche es erneut.",
   conversationsSyncResult: "{added} Chats nach „{folder}“ synchronisiert",
@@ -1037,8 +1080,7 @@ export const de = {
   conversationsMoveTo: "Konversation verschieben",
   conversationsSetTag: "Tag setzen",
   conversationsMoved: "Verschoben nach: ",
-  conversationsSyncDeleteTitle: "Lösch-Synchro",
-  conversationsSyncDeleteMsg: "{count} Löschungen oben erkannt. Hier auch löschen?",
+
   deleteConvRemoteError: "Aus dem Panel entfernt, aber Cloud-Löschung fehlgeschlagen",
   conversationsDeleted: "Entfernt",
   // Conversation Settings
@@ -1047,6 +1089,33 @@ export const de = {
   conversationsSyncUnpinDesc: "Beim Synchronisieren lokal lösen, was auf der Website gelöst wurde",
   folderRainbowLabel: "Regenbogen-Ordner",
   folderRainbowDesc: "Zufällige Ordnerfarben",
+  conversationsMissingNotice:
+    "{count} Chats wurden beim letzten Abgleich nicht gefunden. Lokale Einträge bleiben erhalten.",
+  conversationsMissingCompact: "{count} Chats beim letzten Abgleich nicht gefunden",
+  conversationsMissingReview: "Prüfen",
+  conversationsMissingTitle: "Nicht gefundene Chats prüfen",
+  conversationsMissingDescription:
+    "Nicht gefunden heißt nicht gelöscht: Die Chats könnten in Projekten, archiviert oder noch nicht geladen sein.",
+  conversationsMissingSearch: "Titel, Ordner oder Tags suchen",
+  conversationsMissingSelectResults: "Alle Ergebnisse",
+  conversationsMissingSelection: "{selected} ausgewählt / {total} insgesamt",
+  conversationsMissingInvertSelection: "Auswahl umkehren",
+  conversationsMissingResolved:
+    "Diese Einträge wurden wiedergefunden oder entfernt. Nichts zu bereinigen.",
+  conversationsMissingOpen: "Originalchat in neuem Tab öffnen",
+  conversationsMissingLocalOnly:
+    "Nur Ophel-Einträge werden entfernt, nicht die Chats der Website. Bis zum Ende des Countdowns kannst du dies rückgängig machen.",
+  conversationsMissingKeep: "Nicht jetzt",
+  conversationsMissingRemove: "Nur Ophel-Einträge entfernen ({count})",
+  conversationsMissingChanged:
+    "Die Liste hat sich geändert. Einträge bleiben erhalten. Bitte erneut prüfen.",
+  conversationsCleanupDone: "{count} Ophel-Einträge entfernt",
+  conversationsCleanupUndoHint:
+    "Schließt nach {seconds} Sekunden. Mit Mauszeiger oder Tastaturfokus pausiert der Countdown.",
+  conversationsCleanupUndo: "Rückgängig",
+  conversationsCleanupRestored: "Einträge, ursprüngliche Ordner und Tags wiederhergestellt",
+  conversationsSyncNoData:
+    "Chats konnten nicht gelesen werden. Lokale Einträge bleiben erhalten. Bitte später erneut versuchen.",
   conversationsSyncDeleteLabel: "Auch auf der Website löschen",
   conversationsSyncDeleteDesc:
     "Beim Löschen eines Chats in Ophel wird auch der Original-Chat auf der Website gelöscht. Nicht rückgängig zu machen.",
@@ -1085,6 +1154,102 @@ export const de = {
   exportMetaTime: "Zeit",
   exportMetaSource: "Quelle",
   exportNotSupported: "Hier nicht unterstützt",
+  // Image export
+  exportToImage: "Bild zum Teilen",
+  imageExportTitle: "Als Bild exportieren",
+  imageExportPreview: "Bildvorschau",
+  imageExportLayout: "Ausgabeart",
+  imageExportSingle: "Ein langes Bild",
+  imageExportSplit: "Automatisch teilen",
+  imageExportSingleLimit:
+    "Das lange Bild überschreitet bei dieser Auflösung die sichere Größe. Standardauflösung verwenden oder aufteilen.",
+  imageExportSingleLimitNoScale:
+    "Das lange Bild überschreitet die sichere Größe für ein einzelnes Bild. Automatisch aufteilen.",
+  imageExportUseStandard: "Standardauflösung verwenden",
+  imageExportUseSplit: "Automatisch aufteilen",
+  imageExportFormat: "Bildformat",
+  imageExportTheme: "Bilddesign",
+  imageExportQuality: "Auflösung",
+  imageExportStandard: "Standard · 1×",
+  imageExportHigh: "Hoch · 2×",
+  imageExportIncludeQuestions: "Fragen einschließen",
+  imageExportBranding: "Markensignatur",
+  imageExportBrandingHint: "Logo und Herkunft auf jedem Bild anzeigen.",
+  imageExportPoweredBy: "Powered by Ophel Atlas",
+  imageExportPreparing: "Layout, Bilder und Diagramme werden vorbereitet…",
+  imageExportApplying: "Format und Wasserzeichen werden angewendet…",
+  imageExportProgress: "Bilder werden erstellt {current} / {total}…",
+  imageExportReadySingle: "1 Bild bereit.",
+  imageExportReady: "Bilder bereit: {count}.",
+  imageExportPage: "Bild {index} / {total} · {width} × {height}",
+  imageExportOpenPreview: "Vollständiges Bild öffnen",
+  imageExportDownload: "Bild herunterladen",
+  imageExportDownloadAll: "Alle herunterladen (ZIP)",
+  imageExportCopy: "Bild kopieren",
+  imageExportCopied: "Kopiert",
+  imageExportCopyHint:
+    "Nur ein einzelnes PNG kann kopiert werden. Mehrere Bilder als ZIP herunterladen.",
+  imageExportCopyPngOnlyHint:
+    "Nur PNG-Bilder können kopiert werden. Zu PNG wechseln oder herunterladen.",
+  imageExportCopyUnavailable:
+    "Dieser Browser unterstützt das Kopieren von Bildern nicht. Zum Teilen herunterladen.",
+  imageExportCopying: "Bild wird kopiert…",
+  imageExportCopyFailed:
+    "Das Bild konnte nicht kopiert werden. Erneut versuchen oder herunterladen.",
+  imageExportImageFailed:
+    "Ein Bild konnte nicht geladen werden. Zugriff auf den Anhang prüfen und erneut versuchen.",
+  imageExportDiagramFailed:
+    "Ein Mermaid-Diagramm konnte nicht gerendert werden. Syntax prüfen und erneut versuchen.",
+  imageExportRenderFailed: "Die Bilder konnten nicht erstellt werden. Bitte erneut versuchen.",
+  imageExportLimit:
+    "Der Inhalt überschreitet die Bildgrenze. Weniger Abschnitte auswählen und erneut versuchen.",
+  imageExportContentChanged:
+    "Die Gesprächsabschnitte haben sich geändert. Schließen und den Inhalt erneut auswählen.",
+  imageExportEmpty:
+    "Kein Inhalt zum Exportieren. Fragen einschließen oder andere Abschnitte auswählen.",
+  imageExportRetry: "Erneut erstellen",
+
+  imageExportFollowTheme: "Thema folgen",
+  imageExportContent: "Inhalt",
+  imageExportEditTitle: "Bildtitel",
+  imageExportShowTitle: "Titel anzeigen",
+  imageExportShowSource: "Quelle anzeigen",
+  imageExportShowTime: "Exportzeit anzeigen",
+  imageExportTypography: "Layout und Darstellung",
+  imageExportWidth: "Bildbreite",
+  imageExportNarrow: "Schmal",
+  imageExportWide: "Breit",
+  imageExportFontSize: "Textgröße",
+  imageExportSmall: "Klein",
+  imageExportMedium: "Standard",
+  imageExportLarge: "Groß",
+  imageExportAppearance: "Darstellung",
+  imageExportPaper: "Papier",
+  imageExportCard: "Karte",
+  imageExportShadow: "Schatten",
+  imageExportWatermark: "Wasserzeichen",
+  imageExportWatermarkText: "Wasserzeichentext",
+  imageExportWatermarkPlaceholder: "Text für Wasserzeichen eingeben",
+  imageExportWatermarkMode: "Wasserzeichenposition",
+  imageExportWatermarkFooter: "Signatur unten",
+  imageExportWatermarkTile: "Im ganzen Bild wiederholen",
+  imageExportWatermarkColor: "Textfarbe",
+  imageExportWatermarkAutoColor: "Automatische Textfarbe",
+  imageExportWatermarkOpacity: "Deckkraft",
+  imageExportWatermarkSize: "Schriftgröße",
+  imageExportWatermarkAdvanced: "Erweiterte Wasserzeicheneinstellungen",
+  imageExportWatermarkRotation: "Drehung",
+  imageExportWatermarkGapX: "Horizontaler Abstand",
+  imageExportWatermarkGapY: "Vertikaler Abstand",
+  imageExportWatermarkStagger: "Zeilen versetzen",
+  imageExportReset: "Standard wiederherstellen",
+  imageExportUndoReset: "Rückgängig",
+  imageExportRemembered:
+    "Exportoptionen werden automatisch gespeichert. Geänderte Titel gelten nur für diesen Export.",
+  imageExportZoom: "Vorschauzoom",
+  imageExportFit: "An Breite anpassen",
+  imageExportTotalSize: "Gesamt: {size}",
+
   exportToTXT: "TXT",
   exportToHTML: "HTML",
   exportMetaUrl: "Link",
@@ -1215,6 +1380,21 @@ export const de = {
   webdavUploadBtn: "Hochladen",
   webdavDownloadBtn: "Herunterladen",
   webdavDownloadConfirm: "Downloads überschreiben lokale Daten. Fortfahren?",
+  webdavAutoBackup: "Automatische Sicherung",
+  webdavAutoBackupDesc:
+    "Sicherungen regelmäßig ohne Leseverlauf hochladen. Die letzten 7 automatischen Sicherungen je Gerät behalten; Wiederherstellung erfolgt manuell.",
+  webdavAutoBackupInterval: "Sicherungsintervall",
+  webdavAutoBackupHourly: "Jede Stunde",
+  webdavAutoBackupHours: "Alle {hours} Stunden",
+  webdavAutoBackupUserscriptHint:
+    "Für das Userscript muss mindestens eine Seite mit Ophel geöffnet bleiben. Automatische Sicherungen enden, sobald alle diese Seiten geschlossen sind.",
+  webdavBackupFailed:
+    "Letzte Sicherung oder Wiederherstellung fehlgeschlagen. Einstellungen und Netzwerk prüfen und manuell erneut versuchen.",
+  webdavBusy: "Eine Sicherung oder Wiederherstellung läuft. Bitte später erneut versuchen.",
+  webdavCleanupFailed:
+    "Sicherung hochgeladen, aber alte automatische Sicherungen konnten nicht gelöscht werden ({detail}).",
+  webdavPermissionDenied:
+    "Kein Zugriff auf den WebDAV-Server. Konfiguration erneut speichern und den Zugriff erlauben.",
   webdavLastSync: "Zuletzt synchronisiert: {time}",
   webdavConnectionSuccess: "OK",
   webdavUploadSuccess: "Hochgeladen",
@@ -1295,7 +1475,8 @@ export const de = {
 
   // ======== Permission Request Dialog ========
   permAllUrlsTitle: "Vollzugriff",
-  permAllUrlsDesc: "Für WebDAV und Wasserzeichen-Löschung.",
+  permAllUrlsDesc:
+    "Für WebDAV-Synchronisierung, Wasserzeichen-Entfernung, Bild-/Anhangsexport, Site-Packs ohne Einzelabfragen und zum Vermeiden automatischer Deaktivierung bei Updates.",
   permWebdavTitle: "Netzwerkzugriff",
   permWebdavDesc: "WebDAV braucht Serverzugriff. Danach sind Backups nutzbar.",
   permTabsTitle: "Tabs",
@@ -1312,7 +1493,8 @@ export const de = {
   permissionDenied: "Abgelehnt",
   revokeConfirmDefault: "Zugriff entziehen? Manche Funktionen stoppen.",
   revokeConfirmNotifications: "Ohne Meldungen? Schaltet [Benachrichtigungen] aus.",
-  revokeConfirmWebdav: "Vollzugriff entziehen? [Wasserzeichen] und [WebDAV] fallen aus.",
+  revokeConfirmWebdav:
+    "Vollzugriff entziehen? [Wasserzeichen] und [WebDAV] werden deaktiviert, und installierte Site-Packs müssen ggf. pro Website neu autorisiert werden.",
   warning: "Warnung",
   windowClosing: "Schließt...",
   allow: "Zulassen",
@@ -1382,6 +1564,8 @@ Gib den Code und eine Zusammenfassung der Verbesserungen aus.`,
   shortcutTogglePanelMode: "Panel-Modus umschalten (Andocken/Frei)",
   shortcutToggleTheme: "Theme wechseln",
   shortcutOpenSettings: "Einstellungen öffnen",
+  shortcutSwitchTabGroup: "Panel-Tabs wechseln",
+  shortcutExpandLevelGroup: "Bis zu einer bestimmten Ebene aufklappen",
   shortcutSwitchTab1: "Tab 1",
   shortcutSwitchTab2: "Tab 2",
   shortcutSwitchTab3: "Tab 3",
@@ -1604,13 +1788,14 @@ Gib den Code und eine Zusammenfassung der Verbesserungen aus.`,
   exportPackagingLabel: "Markdown-Exportmethode",
   exportDefaultFormatLabel: "Standard-Exportformat",
   exportDefaultFormatDesc:
-    "Legt das Standardformat fest, das die Tastenkombination und der Schnellexport verwenden (Markdown / JSON / TXT / HTML)",
+    "Legt das Standardformat fest, das die Tastenkombination und der Schnellexport verwenden",
 
   exportPackagingDesc:
     "ZIP enthält die Markdown-Datei und herunterladbare Anhänge, speichert Anhänge in assets und referenziert sie relativ.",
   exportPackagingMarkdown: "Markdown",
   exportPackagingZip: "ZIP",
   exportFormat: "Exportformat",
+  exportQuickCopy: "Schnellkopieren",
   exportOptions: "Exportoptionen",
   exportPackagingZipOption: "Als ZIP-Archiv packen (inkl. Anhänge)",
   exportConversationTitle: "Unterhaltung exportieren",

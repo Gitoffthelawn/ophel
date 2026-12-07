@@ -1,6 +1,7 @@
 import React, {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -18,6 +19,7 @@ import {
   type ConversationSegmentedExportDraft,
   type ConversationSegmentedExportMode,
 } from "~core/conversation-manager"
+import { registerImageExportDialogHandler } from "~core/image-export-dialog-bridge"
 import type { ExportFormat } from "~utils/exporter"
 import { InlineBookmarkManager } from "~core/inline-bookmark-manager"
 import { OutlineManager, type OutlineNode } from "~core/outline-manager"
@@ -27,6 +29,7 @@ import { QuickQuoteActions } from "~components/QuickQuoteActions"
 import { ensureGlobalThemeManager, type ThemeTransitionOrigin } from "~core/theme-manager"
 import { SparkleIcon } from "~components/icons/SparkleIcon"
 import { useEdgePeekController } from "~hooks/useEdgePeekController"
+import { useFirstRunPanelTour } from "~hooks/useFirstRunPanelTour"
 import { useMediaQuery } from "~hooks/useMediaQuery"
 import { useShortcuts } from "~hooks/useShortcuts"
 import { platform } from "~platform"
@@ -59,16 +62,24 @@ import { createSafeHTML } from "~utils/trusted-types"
 import { initCopyButtons, showCopySuccess } from "~utils/icons"
 import { hasOphelInteractionLayer } from "~utils/dom-toolkit"
 import { isLikelyMobileDevice } from "~utils/device"
+import {
+  PANEL_LAZY_STYLE_IDS,
+  ensurePanelLazyStyles,
+  schedulePanelLazyStyles,
+} from "~utils/panel-lazy-styles"
 
 import { ConfirmDialog, FolderSelectDialog, TagManagerDialog } from "./ConversationDialogs"
 import { DisclaimerModal } from "./DisclaimerModal"
+import { ConversationSyncNotice } from "./ConversationSyncNotice"
 import { LoadingOverlay } from "./LoadingOverlay"
 import { MainPanel } from "./MainPanel"
+import { PanelOnboardingTour } from "./PanelOnboardingTour"
 import { QueueOverlay } from "./QueueOverlay"
 import { ReleaseNotesModal } from "./ReleaseNotesModal"
 import { QuickButtons } from "./QuickButtons"
 import { SelectedPromptBar } from "./SelectedPromptBar"
 import { ExportDialog } from "./ExportDialog"
+import { showImageExportDialog as showImageExportDialogUI } from "./ImageExportDialog"
 import { SegmentedExportDialog } from "./SegmentedExportDialog"
 import { SettingsModal } from "./SettingsModal"
 import { GlobalSearchOverlay } from "./global-search/GlobalSearchOverlay"
@@ -101,6 +112,10 @@ import type {
   GlobalSearchSyntaxSuggestionItem,
 } from "./global-search/types"
 import { useGlobalSearchData } from "./global-search/useGlobalSearchData"
+import {
+  prepareOutlineForGlobalSearch,
+  useStableOutlineSettings,
+} from "./global-search/outline-sync"
 import {
   MODEL_LOCK_SETTINGS_SEARCH_ITEMS,
   MODEL_LOCK_SITE_LABEL_DEFINITIONS,
@@ -135,6 +150,8 @@ import {
   SHORTCUT_META,
   type ShortcutActionId,
 } from "~constants/shortcuts"
+
+registerImageExportDialogHandler(showImageExportDialogUI)
 
 interface LocalizedLabelDefinition {
   key: string
@@ -196,13 +213,24 @@ const PASS_THROUGH_CONTROL_KEY_ALIASES = new Set(["Control", "Ctrl"])
 
 const hasPromptVariables = (content: string): boolean => /\{\{([^\s{}]+)\}\}/.test(content)
 
+// 全局搜索关闭态使用的稳定空快照，利用 Zustand Object.is 短路避免会话/提示词变更触发 App 顶层重渲染
+const EMPTY_GLOBAL_SEARCH_CONVERSATIONS = {}
+const EMPTY_GLOBAL_SEARCH_FOLDERS: never[] = []
+const EMPTY_GLOBAL_SEARCH_TAGS: never[] = []
+const EMPTY_GLOBAL_SEARCH_PROMPTS: Prompt[] = []
+const EMPTY_SETTINGS_SEARCH_RESULTS: SettingsSearchItem[] = []
+
 export interface AppProps {
   adapter?: SiteAdapter | null
 }
 
 export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
-  // 读取设置 - 使用 Zustand Store
-  const { settings, setSettings, updateDeepSetting, updateNestedSetting } = useSettingsStore()
+  const appRootRef = useRef<HTMLDivElement>(null)
+  // 读取设置 - 使用精确切片选择器，避免无关 store 状态变更触发 App 全量重渲染
+  const settings = useSettingsStore((s) => s.settings)
+  const setSettings = useSettingsStore((s) => s.setSettings)
+  const updateDeepSetting = useSettingsStore((s) => s.updateDeepSetting)
+  const updateNestedSetting = useSettingsStore((s) => s.updateNestedSetting)
   const isSettingsHydrated = useSettingsHydrated()
   const promptSubmitShortcut = settings?.features?.prompts?.submitShortcut ?? "enter"
 
@@ -461,7 +489,7 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
   // 单例实例
   const fallbackAdapter = useMemo(() => getAdapter(), [])
   const adapter = propAdapter !== undefined ? propAdapter : fallbackAdapter
-  const siteInstanceKey = adapter?.getSiteInstanceKey() || "_default"
+  const siteSettingsKey = adapter?.getSiteSettingsKey() || "_default"
 
   const promptManager = useMemo(() => {
     return adapter ? new PromptManager(adapter) : null
@@ -697,8 +725,20 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
     }
   }, [isMacLike, isPassThrough])
 
+  const hasMountedPassThroughRef = useRef(false)
+  useEffect(() => {
+    if (!hasMountedPassThroughRef.current) {
+      hasMountedPassThroughRef.current = true
+      if (!isPassThrough) return
+    }
+    window.dispatchEvent(new CustomEvent("ophel:panelAvoidanceSync"))
+  }, [isPassThrough])
+
   // 选中的提示词状态
   const [selectedPrompt, setSelectedPrompt] = useState<Prompt | null>(null)
+  const selectedPromptContextRef = useRef({ adapter, selectedPrompt })
+  selectedPromptContextRef.current = { adapter, selectedPrompt }
+  const clearingSelectedPromptRef = useRef(false)
 
   // 设置模态框状态
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
@@ -706,9 +746,20 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
   const [hoverWidthReleaseToken, setHoverWidthReleaseToken] = useState(0)
   const [isReleaseNotesOpen, setIsReleaseNotesOpen] = useState(false)
   const [hasUnseenReleaseNotes, setHasUnseenReleaseNotes] = useState(false)
+
+  useEffect(() => {
+    return schedulePanelLazyStyles(appRootRef.current, PANEL_LAZY_STYLE_IDS)
+  }, [])
+
   // 本进程内已标记已读的版本：防止关闭弹窗时 effect 重读存储的竞态把红点复活
   const markedSeenVersionRef = useRef<string | null>(null)
   const [showReleaseNotesToast, setShowReleaseNotesToast] = useState(false)
+
+  useEffect(() => {
+    if (isReleaseNotesOpen || showReleaseNotesToast) {
+      ensurePanelLazyStyles(appRootRef.current, ["release-notes"])
+    }
+  }, [isReleaseNotesOpen, showReleaseNotesToast])
   const [showExtensionUpdateNotice, setShowExtensionUpdateNotice] = useState(
     () => typeof window !== "undefined" && Boolean(window.__OPHEL_EXTENSION_UPDATE_AVAILABLE__),
   )
@@ -766,6 +817,12 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
     scheduleGlobalSearchPointerPreview,
     refreshGlobalSearchPromptPreviewAnchorRect,
   } = globalSearchController
+
+  useEffect(() => {
+    if (isSettingsOpen || isGlobalSettingsSearchOpen) {
+      ensurePanelLazyStyles(appRootRef.current, ["settings"])
+    }
+  }, [isGlobalSettingsSearchOpen, isSettingsOpen])
 
   const syncGlobalSearchValueAndCategory = useCallback(
     (nextValue: string) => {
@@ -1047,6 +1104,7 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
   const [launcherPeekAnchorRect, setLauncherPeekAnchorRect] =
     useState<LauncherPeekAnchorRect | null>(null)
   const isLauncherPeekingRef = useRef(false)
+
   const isLauncherPeekInteractionActiveRef = useRef(false)
   const launcherPeekDwellTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const launcherPeekHideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -1075,6 +1133,30 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
     setIsLauncherPeeking(false)
     setLauncherPeekAnchorRect(null)
   }, [clearLauncherPeekDwellTimer, clearLauncherPeekHideTimer])
+
+  const preparePanelForTour = useCallback(() => {
+    hideLauncherPeek()
+    if (isPanelDrawer) {
+      setIsDrawerOpen(true)
+      return
+    }
+
+    persistPanelExpanded(true)
+    if (settingsRef.current?.panel?.panelMode === "edge-snap") {
+      setEdgeSnapState(edgeSnapState ?? settingsRef.current.panel.defaultPosition)
+      showEdgePeek()
+    }
+  }, [edgeSnapState, hideLauncherPeek, isPanelDrawer, persistPanelExpanded, showEdgePeek])
+
+  // 吸附模式的 edge-peek 就是实际展开态；收起或进入启动器预览时不保留蒙层。
+  const canShowPanelTour =
+    isPanelShown &&
+    !isLauncherPeeking &&
+    (isPanelDrawer || !edgeSnapState || settings?.panel?.panelMode !== "edge-snap" || isEdgePeeking)
+  const { tourVisible, requestTour, markTourShown, exitTour } = useFirstRunPanelTour(
+    canShowPanelTour,
+    preparePanelForTour,
+  )
 
   const isLauncherPeekRetainedByPointer = useCallback(() => {
     if (isLauncherPeekPointerStaleRef.current) {
@@ -1419,14 +1501,22 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
     showEdgePeek,
   ])
 
-  const conversationsSnapshot = useConversationsStore((state) => state.conversations)
-  const foldersSnapshot = useFoldersStore((state) => state.folders)
-  const tagsSnapshot = useTagsStore((state) => state.tags)
-  const promptsSnapshot = usePromptsStore((state) => state.prompts)
+  const conversationsSnapshot = useConversationsStore((state) =>
+    isGlobalSettingsSearchOpen ? state.conversations : EMPTY_GLOBAL_SEARCH_CONVERSATIONS,
+  )
+  const foldersSnapshot = useFoldersStore((state) =>
+    isGlobalSettingsSearchOpen ? state.folders : EMPTY_GLOBAL_SEARCH_FOLDERS,
+  )
+  const tagsSnapshot = useTagsStore((state) =>
+    isGlobalSettingsSearchOpen ? state.tags : EMPTY_GLOBAL_SEARCH_TAGS,
+  )
+  const promptsSnapshot = usePromptsStore((state) =>
+    isGlobalSettingsSearchOpen ? state.prompts : EMPTY_GLOBAL_SEARCH_PROMPTS,
+  )
 
   const parsedGlobalSearchQuery = useMemo(
-    () => parseGlobalSearchQuery(settingsSearchQuery),
-    [settingsSearchQuery],
+    () => parseGlobalSearchQuery(isGlobalSettingsSearchOpen ? settingsSearchQuery : ""),
+    [isGlobalSettingsSearchOpen, settingsSearchQuery],
   )
 
   const activeGlobalSearchSyntaxFilters = useMemo(
@@ -1445,23 +1535,31 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
   )
 
   const settingsSearchResults = useMemo(
-    // 始终返回完整设置列表，交给后续全局搜索评分流程做多语言匹配
-    () => [...searchSettingsItems(""), ...MODEL_LOCK_SETTINGS_SEARCH_ITEMS],
-    [],
+    // 仅在全局搜索打开时生成完整设置列表，关闭态直接返回稳定空数组
+    () =>
+      isGlobalSettingsSearchOpen
+        ? [...searchSettingsItems(""), ...MODEL_LOCK_SETTINGS_SEARCH_ITEMS]
+        : EMPTY_SETTINGS_SEARCH_RESULTS,
+    [isGlobalSettingsSearchOpen],
   )
 
-  useEffect(() => {
+  // 使用 useLayoutEffect 在浏览器首帧绘制前同步激活并刷新大纲，避免折叠态打开全局搜索首帧闪空
+  useLayoutEffect(() => {
     if (!outlineManager || !isGlobalSettingsSearchOpen) {
       return
     }
 
-    outlineManager.setGlobalSearchActive(true)
-    outlineManager.refresh()
-    setOutlineSearchVersion((previousVersion) => previousVersion + 1)
-
+    let notified = false
     const unsubscribe = outlineManager.subscribe(() => {
+      notified = true
       setOutlineSearchVersion((previousVersion) => previousVersion + 1)
     })
+
+    const previousTree = outlineManager.getTree()
+    prepareOutlineForGlobalSearch(outlineManager)
+    if (!notified && outlineManager.getTree() !== previousTree) {
+      setOutlineSearchVersion((previousVersion) => previousVersion + 1)
+    }
 
     return () => {
       unsubscribe()
@@ -1483,6 +1581,7 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
     groupedGlobalSearchResults,
     visibleGlobalSearchResults,
   } = useGlobalSearchData({
+    enabled: isGlobalSettingsSearchOpen,
     activeGlobalSearchPlainQuery,
     enableFuzzySearch: isGlobalSearchFuzzySearchEnabled,
     activeGlobalSearchSyntaxFilters,
@@ -2060,7 +2159,9 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
       }
 
       if (item.category === "prompts" && item.promptId) {
-        const targetPrompt = promptsSnapshot.find((prompt) => prompt.id === item.promptId)
+        const targetPrompt = usePromptsStore
+          .getState()
+          .prompts.find((prompt) => prompt.id === item.promptId)
         if (!targetPrompt) {
           return
         }
@@ -2155,7 +2256,6 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
       outlineManager,
       persistPanelExpanded,
       promptManager,
-      promptsSnapshot,
       settings,
     ],
   )
@@ -2204,6 +2304,11 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
 
   useEffect(() => {
     const handleOpenSearchShortcut = (event: KeyboardEvent) => {
+      if (tourVisible) {
+        lastShiftPressedAtRef.current = 0
+        return
+      }
+
       // Use ref to check if search is already open
       if (isGlobalSettingsSearchOpenRef.current) {
         return
@@ -2245,7 +2350,7 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
     return () => {
       window.removeEventListener("keydown", handleOpenSearchShortcut, true)
     }
-  }, [markGlobalSearchShortcutUsed, openGlobalSettingsSearch])
+  }, [markGlobalSearchShortcutUsed, openGlobalSettingsSearch, tourVisible])
 
   useEffect(() => {
     const handleOpenSearchEvent = () => {
@@ -2439,37 +2544,68 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
     setSelectedPrompt(prompt)
   }, [])
 
-  // 清除选中的提示词
-  const handleClearSelectedPrompt = useCallback(() => {
-    setSelectedPrompt(null)
-    // 同时清空输入框（可选）
-    if (adapter) {
-      adapter.clearTextarea()
+  const clearPromptEditor = useCallback(async (): Promise<boolean> => {
+    if (!promptManager) return true
+    try {
+      return await promptManager.clearEditor()
+    } catch (error) {
+      console.error("[App] Failed to clear prompt input:", error)
+      return false
     }
-  }, [adapter])
+  }, [promptManager])
 
-  // 单独用 useEffect 同步 settings 变化到 manager
-  useEffect(() => {
-    if (outlineManager && settings) {
-      outlineManager.updateSettings(settings.features?.outline)
+  // 清空成功后再移除悬浮条，失败时保留重试入口。
+  const handleClearSelectedPrompt = useCallback(async () => {
+    if (!selectedPrompt || clearingSelectedPromptRef.current) return
+    clearingSelectedPromptRef.current = true
+    const promptToClear = selectedPrompt
+    const initialUrl = window.location.href
+    try {
+      const cleared = await clearPromptEditor()
+      const current = selectedPromptContextRef.current
+      if (
+        current.adapter !== adapter ||
+        current.selectedPrompt !== promptToClear ||
+        window.location.href !== initialUrl
+      ) {
+        return
+      }
+      if (!cleared) {
+        showToast(t("promptClearFailed"))
+        return
+      }
+      setSelectedPrompt((prompt) => (prompt === promptToClear ? null : prompt))
+    } finally {
+      clearingSelectedPromptRef.current = false
     }
-  }, [outlineManager, settings])
+  }, [adapter, clearPromptEditor, selectedPrompt])
+
+  const hasSettings = Boolean(settings)
+  const outlineSettings = useStableOutlineSettings(settings?.features?.outline)
+  const syncUnpin = settings?.features?.conversations?.syncUnpin
+
+  // 单独用 useEffect 同步相关设置切片变化到 manager，避免无关设置触发重刷
+  useEffect(() => {
+    if (outlineManager && outlineSettings) {
+      outlineManager.updateSettings(outlineSettings)
+    }
+  }, [outlineManager, outlineSettings])
 
   // 同步 ConversationManager 设置
   useEffect(() => {
-    if (conversationManager && settings) {
+    if (conversationManager && hasSettings) {
       conversationManager.updateSettings({
-        syncUnpin: settings.features?.conversations?.syncUnpin ?? false,
+        syncUnpin: syncUnpin ?? false,
       })
     }
-  }, [conversationManager, settings])
+  }, [conversationManager, hasSettings, syncUnpin])
 
-  // 从 window 获取 main.ts 创建的全局 ThemeManager 实例
+  // 从 window 获取扩展启动流程创建的全局 ThemeManager 实例
   // userscript 场景下 App 可能先于核心模块渲染，这里统一复用全局单例
   const themeManager = useMemo(() => {
     // 使用 props 传入的生效适配器：全局 getAdapter() 会绕过内置站点停用与 SitePack 接管
-    const currentSiteInstanceKey = adapter?.getSiteInstanceKey() || "_default"
-    const fallbackTheme = settings ? getSiteTheme(settings, currentSiteInstanceKey) : undefined
+    const currentSiteSettingsKey = adapter?.getSiteSettingsKey() || "_default"
+    const fallbackTheme = settings ? getSiteTheme(settings, currentSiteSettingsKey) : undefined
 
     return ensureGlobalThemeManager({
       mode: fallbackTheme?.mode || "light",
@@ -2506,11 +2642,11 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
       const sites = currentSettings?.theme?.sites || {}
 
       // 获取当前站点 ID（使用 props 传入的生效适配器）
-      const currentSiteInstanceKey = adapter?.getSiteInstanceKey() || "_default"
+      const currentSiteSettingsKey = adapter?.getSiteSettingsKey() || "_default"
 
       // 确保站点配置有完整的默认值，但优先使用已有配置
       const existingSite = currentSettings
-        ? getSiteTheme(currentSettings, currentSiteInstanceKey)
+        ? getSiteTheme(currentSettings, currentSiteSettingsKey)
         : sites._default
       const siteConfig = {
         lightStyleId: "google-gradient",
@@ -2525,7 +2661,7 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
           ...currentSettings?.theme,
           sites: {
             ...sites,
-            [currentSiteInstanceKey]: {
+            [currentSiteSettingsKey]: {
               ...siteConfig,
               mode: nextPreference, // 最后更新 mode，确保生效
             },
@@ -2542,11 +2678,9 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
   }, [themeManager, setSettings, isSettingsHydrated, adapter]) // 通过 ref 访问最新 settings 避免重新挂载回调
 
   const themeSites = settings?.theme?.sites
-  const syncUnpin = settings?.features?.conversations?.syncUnpin
   const syncDelete = settings?.features?.conversations?.syncDelete
   const outlineEnabled = settings?.features?.outline?.enabled ?? true
   const inlineBookmarkMode = settings?.features?.outline?.inlineBookmarkMode
-  const hasSettings = Boolean(settings)
   const quickButtonsSettings = settings?.quickButtons || DEFAULT_SETTINGS.quickButtons
   const collapsedButtons = quickButtonsSettings.collapsed
   const floatingToolbarEnabled =
@@ -2568,8 +2702,8 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
     if (!isSettingsHydrated) return // 等待 hydration 完成
 
     // 使用当前站点（生效适配器）的配置而非 _default
-    const currentSiteInstanceKey = adapter?.getSiteInstanceKey() || "_default"
-    const siteTheme = themeSites?.[currentSiteInstanceKey] || themeSites?._default
+    const currentSiteSettingsKey = adapter?.getSiteSettingsKey() || "_default"
+    const siteTheme = themeSites?.[currentSiteSettingsKey] || themeSites?._default
     const lightId = siteTheme?.lightStyleId
     const darkId = siteTheme?.darkStyleId
 
@@ -2615,30 +2749,35 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
     }
   }, [themeManager, isSettingsHydrated])
 
-  // 初始化
+  // ConversationManager 独立生命周期
+  useEffect(() => {
+    if (!conversationManager) return
+    conversationManager.init()
+    return () => {
+      conversationManager.destroy()
+    }
+  }, [conversationManager])
+
+  // PromptManager & OutlineManager 初始化与路由事件绑定
   useEffect(() => {
     if (promptManager) {
       promptManager.init()
     }
-    if (conversationManager) {
-      conversationManager.init()
+    if (!outlineManager) return
+
+    outlineManager.refresh()
+    // SPA 路由变化：立刻让大纲面板清掉上一个对话的内容、并安排几次错峰 refresh，
+    // 避免切换到新对话后大纲面板仍在显示旧对话条目。modules-init.ts 会在
+    // popstate / pushState / replaceState 时 dispatch "gh-url-change"。
+    const onUrlChange = () => outlineManager.handleUrlChange()
+    const onRefreshOutline = () => outlineManager.refresh()
+    window.addEventListener("gh-url-change", onUrlChange)
+    window.addEventListener("ophel:refreshOutline", onRefreshOutline)
+    return () => {
+      window.removeEventListener("gh-url-change", onUrlChange)
+      window.removeEventListener("ophel:refreshOutline", onRefreshOutline)
     }
-    if (outlineManager) {
-      outlineManager.refresh()
-      // SPA 路由变化：立刻让大纲面板清掉上一个对话的内容、并安排几次错峰 refresh，
-      // 避免切换到新对话后大纲面板仍在显示旧对话条目。modules-init.ts 会在
-      // popstate / pushState / replaceState 时 dispatch "gh-url-change"。
-      const onUrlChange = () => outlineManager.handleUrlChange()
-      const onRefreshOutline = () => outlineManager.refresh()
-      window.addEventListener("gh-url-change", onUrlChange)
-      window.addEventListener("ophel:refreshOutline", onRefreshOutline)
-      return () => {
-        window.removeEventListener("gh-url-change", onUrlChange)
-        window.removeEventListener("ophel:refreshOutline", onRefreshOutline)
-        conversationManager?.destroy()
-      }
-    }
-  }, [promptManager, conversationManager, outlineManager])
+  }, [promptManager, outlineManager])
 
   useEffect(() => {
     if (!conversationManager || typeof chrome === "undefined") return
@@ -2795,7 +2934,7 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
       if (settings.export?.exportShowDialog === false) {
         const format = settings.export?.defaultExportFormat ?? "markdown"
         const success = await conversationManager.exportConversation(targetId, format, { sourceId })
-        if (!success) {
+        if (success === false) {
           showToast(t("exportFailed"))
         }
         return
@@ -2852,10 +2991,10 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
         ...options,
         sourceId,
       })
-      if (!success) {
+      if (success === false) {
         showToast(t("exportFailed"))
       }
-      return success
+      return success === "cancelled" ? false : success
     },
     [adapter, conversationManager, exportTarget, outlineManager],
   )
@@ -2955,7 +3094,7 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
     const current = settingsRef.current
     if (!current) return
 
-    const modelLockConfig = current.modelLock?.[siteInstanceKey] || {
+    const modelLockConfig = current.modelLock?.[siteSettingsKey] || {
       enabled: false,
       keyword: "",
     }
@@ -2967,7 +3106,7 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
         setSettings({
           modelLock: {
             ...current.modelLock,
-            [siteInstanceKey]: {
+            [siteSettingsKey]: {
               ...modelLockConfig,
               enabled: false,
             },
@@ -2979,7 +3118,7 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
         setSettings({
           modelLock: {
             ...current.modelLock,
-            [siteInstanceKey]: {
+            [siteSettingsKey]: {
               ...modelLockConfig,
               enabled: true,
             },
@@ -3007,7 +3146,7 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
     setSettings({
       modelLock: {
         ...current.modelLock,
-        [siteInstanceKey]: {
+        [siteSettingsKey]: {
           ...modelLockConfig,
           enabled: newEnabled,
         },
@@ -3015,13 +3154,13 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
     })
 
     showToast(newEnabled ? t("modelLockEnabled") : t("modelLockDisabled"))
-  }, [adapter, openSettingsModal, setSettings, siteInstanceKey])
+  }, [adapter, openSettingsModal, setSettings, siteSettingsKey])
 
   // 获取当前站点的模型锁定状态
   const isModelLocked = useMemo(() => {
     if (!adapter || !settings) return false
-    return settings.modelLock?.[siteInstanceKey]?.enabled || false
-  }, [adapter, settings, siteInstanceKey])
+    return settings.modelLock?.[siteSettingsKey]?.enabled || false
+  }, [adapter, settings, siteSettingsKey])
 
   // 面板统一切换：快捷键与快捷按钮组共用，确保 edge-snap 模式下同步进入 peek 状态
   const handlePanelToggle = useCallback(() => {
@@ -3070,6 +3209,7 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
 
   // 快捷键管理
   useShortcuts({
+    disabled: tourVisible,
     settings,
     adapter,
     outlineManager,
@@ -3349,12 +3489,25 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
   // 切换对话时自动清空选中的提示词悬浮条及输入框
   useEffect(() => {
     if (!selectedPrompt || !adapter) return
+    const selectedPromptEditor = adapter.getTextareaElement()
 
-    // 清空悬浮条和输入框
-    const clearPromptAndTextarea = () => {
+    // 新会话立即移除旧悬浮条；清空失败也不能把旧提示词状态带回来。
+    const clearPromptAndTextarea = async () => {
+      const initialUrl = window.location.href
       setSelectedPrompt(null)
-      // 同时清空输入框（adapter.clearTextarea 内部有校验，不会误选全页面）
-      adapter.clearTextarea()
+      // 站点已换成另一个输入框时，保留新会话自己的草稿。
+      if (!selectedPromptEditor?.isConnected) return
+      if (adapter.getTextareaElement() !== selectedPromptEditor) return
+      const cleared = await clearPromptEditor()
+      const current = selectedPromptContextRef.current
+      if (
+        !cleared &&
+        current.adapter === adapter &&
+        (!current.selectedPrompt || current.selectedPrompt === selectedPrompt) &&
+        window.location.href === initialUrl
+      ) {
+        showToast(t("promptClearFailed"))
+      }
     }
 
     window.addEventListener(EVENT_PAGE_URL_CHANGE, clearPromptAndTextarea)
@@ -3362,7 +3515,7 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
     return () => {
       window.removeEventListener(EVENT_PAGE_URL_CHANGE, clearPromptAndTextarea)
     }
-  }, [selectedPrompt, adapter])
+  }, [selectedPrompt, adapter, clearPromptEditor])
 
   // 浮动工具栏设置标签状态
   const [floatingToolbarTagState, setFloatingToolbarTagState] = useState<{
@@ -3501,6 +3654,7 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
 
   return (
     <div
+      ref={appRootRef}
       className={`gh-root ${isPassThrough ? "gh-pass-through" : ""} ${isTouchInput ? "is-touch" : ""}`}>
       {shouldRenderEdgeHoverZone && edgeSnapState && (
         <div
@@ -3651,259 +3805,268 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
           onExport={handleSegmentedExport}
         />
       )}
-      <ExportDialog
-        isOpen={isExportDialogOpen}
-        onClose={closeExportDialog}
-        onExport={handleCustomExport}
-        target={exportTarget ? { title: exportTarget.title } : undefined}
-        onSegmentedExport={handleFloatingToolbarSegmentedExport}
-        onOpenSettings={() => {
-          closeExportDialog()
-          openSettingsModal()
-          setTimeout(() => {
-            window.dispatchEvent(
-              new CustomEvent("ophel:navigateSettingsPage", {
-                detail: { settingId: "export-settings-card" },
-              }),
-            )
-          }, 50)
-        }}
-      />
-      <GlobalSearchOverlay
-        isOpen={isGlobalSettingsSearchOpen}
-        onClose={() => {
-          hideGlobalSearchPromptPreview()
-          closeGlobalSettingsSearch()
-        }}
-        inputRef={settingsSearchInputRef}
-        resultsRef={settingsSearchResultsRef}
-        activeOptionId={activeGlobalSearchOptionId}
-        inputValue={settingsSearchInputValue}
-        inputPlaceholder={
-          globalSearchPrimaryShortcutLabel
-            ? `${resolvedActiveGlobalSearchCategoryText.placeholder}（${globalSearchPrimaryShortcutLabel}）`
-            : resolvedActiveGlobalSearchCategoryText.placeholder
-        }
-        onInputChange={(nextValue) => {
-          commitSettingsSearchInputValue(nextValue)
-          setActiveSearchSyntaxSuggestionIndex(-1)
-          setSettingsSearchActiveIndex(0)
-          const normalizedValue = nextValue.trimStart()
-
-          if (normalizedValue.startsWith("tip:") && activeGlobalSearchCategory !== "tips") {
-            setActiveGlobalSearchCategory("tips")
-          } else if (!normalizedValue.startsWith("tip:") && activeGlobalSearchCategory === "tips") {
-            setActiveGlobalSearchCategory("all")
+      {isExportDialogOpen && (
+        <ExportDialog
+          isOpen={isExportDialogOpen}
+          onClose={closeExportDialog}
+          onExport={handleCustomExport}
+          target={exportTarget ? { title: exportTarget.title } : undefined}
+          onSegmentedExport={handleFloatingToolbarSegmentedExport}
+          onOpenSettings={() => {
+            closeExportDialog()
+            openSettingsModal()
+            setTimeout(() => {
+              window.dispatchEvent(
+                new CustomEvent("ophel:navigateSettingsPage", {
+                  detail: { settingId: "export-settings-card" },
+                }),
+              )
+            }, 50)
+          }}
+        />
+      )}
+      {isGlobalSettingsSearchOpen && (
+        <GlobalSearchOverlay
+          isOpen={isGlobalSettingsSearchOpen}
+          onClose={() => {
+            hideGlobalSearchPromptPreview()
+            closeGlobalSettingsSearch()
+          }}
+          inputRef={settingsSearchInputRef}
+          resultsRef={settingsSearchResultsRef}
+          activeOptionId={activeGlobalSearchOptionId}
+          inputValue={settingsSearchInputValue}
+          inputPlaceholder={
+            globalSearchPrimaryShortcutLabel
+              ? `${resolvedActiveGlobalSearchCategoryText.placeholder}（${globalSearchPrimaryShortcutLabel}）`
+              : resolvedActiveGlobalSearchCategoryText.placeholder
           }
-        }}
-        hotkeyLabel={globalSearchOverlayHotkeyLabel}
-        fuzzySearchToggleLabel={getLocalizedText({
-          key: "globalSearchFuzzySearchToggle",
-          fallback: "Fuzzy",
-        })}
-        fuzzySearchToggleAriaLabel={getLocalizedText({
-          key: "globalSearchFuzzySearchToggleAria",
-          fallback: "Toggle fuzzy search",
-        })}
-        isFuzzySearchEnabled={isGlobalSearchFuzzySearchEnabled}
-        onToggleFuzzySearch={toggleGlobalSearchFuzzySearch}
-        syntaxHelpTriggerRef={globalSearchSyntaxHelpTriggerRef}
-        syntaxHelpPopoverRef={globalSearchSyntaxHelpPopoverRef}
-        showSyntaxHelp={showGlobalSearchSyntaxHelp}
-        onToggleSyntaxHelp={() => setShowGlobalSearchSyntaxHelp((previous) => !previous)}
-        syntaxHelpTriggerAriaLabel={getLocalizedText({
-          key: "globalSearchSyntaxHelpTriggerAria",
-          fallback: "Open search syntax help",
-        })}
-        syntaxHelpTitle={globalSearchSyntaxHelpTitle}
-        syntaxHelpDescription={globalSearchSyntaxHelpDescription}
-        syntaxHelpItems={globalSearchSyntaxHelpItems}
-        onApplySyntaxHelpItem={applyGlobalSearchSyntaxHelpItem}
-        activeFilterChips={activeGlobalSearchFilterChips}
-        hasOverflowFilterChips={hasOverflowGlobalSearchFilterChips}
-        overflowFilterChipText={formatLocalizedText(
-          {
-            key: "globalSearchSyntaxChipOverflow",
-            fallback: "+{count} more",
-          },
-          {
-            count: String(
-              activeGlobalSearchSyntaxFilters.length - GLOBAL_SEARCH_FILTER_CHIP_MAX_COUNT,
-            ),
-          },
-        )}
-        filterChipRemoveTitle={getLocalizedText({
-          key: "globalSearchSyntaxChipRemove",
-          fallback: "Click to remove filter",
-        })}
-        clearFiltersLabel={getLocalizedText({ key: "clear", fallback: "Clear" })}
-        onRemoveFilterChip={handleRemoveGlobalSearchFilterChip}
-        onClearAllFilterChips={clearAllGlobalSearchSyntaxFilters}
-        shouldShowSyntaxSuggestions={shouldShowGlobalSearchSyntaxSuggestions}
-        syntaxSuggestions={globalSearchSyntaxSuggestions}
-        activeSyntaxSuggestionIndex={activeSearchSyntaxSuggestionIndex}
-        onHoverSyntaxSuggestion={setActiveSearchSyntaxSuggestionIndex}
-        onApplySyntaxSuggestion={applyGlobalSearchSyntaxSuggestion}
-        syntaxDiagnostics={activeGlobalSearchSyntaxDiagnostics}
-        resolveSyntaxDiagnosticTitle={(code) =>
-          globalSearchSyntaxDiagnosticMessages[
-            code as keyof typeof globalSearchSyntaxDiagnosticMessages
-          ] || globalSearchSyntaxDiagnosticMessages.invalidValue
-        }
-        showShortcutNudge={showGlobalSearchShortcutNudge}
-        shortcutNudgeMessage={globalSearchShortcutNudgeMessage}
-        closeLabel={getLocalizedText({ key: "close", fallback: "Close" })}
-        dismissShortcutNudgeLabel={getLocalizedText({
-          key: "globalSearchShortcutNudgeDismiss",
-          fallback: "Don’t remind me",
-        })}
-        onHideShortcutNudge={hideGlobalSearchShortcutNudge}
-        onDismissShortcutNudgeForever={dismissGlobalSearchShortcutNudgeForever}
-        categoriesLabel={getLocalizedText({
-          key: "globalSearchCategoriesLabel",
-          fallback: "Global search categories",
-        })}
-        categories={GLOBAL_SEARCH_CATEGORY_DEFINITIONS.map((category) => ({
-          id: category.id,
-          label: resolvedGlobalSearchCategoryLabels[category.id],
-          count:
-            category.id === "tips" && activeGlobalSearchCategory !== "tips"
-              ? null
-              : globalSearchResultCounts[category.id],
-        }))}
-        activeCategoryId={activeGlobalSearchCategory}
-        onSelectCategory={(categoryId) => {
-          setActiveGlobalSearchCategory(categoryId)
-          setSettingsSearchActiveIndex(0)
-        }}
-        activeContext={activeGlobalSearchContext}
-        listboxId={GLOBAL_SEARCH_RESULTS_LISTBOX_ID}
-        listboxLabel={globalSearchListboxLabel}
-        onResultsWheel={() => {
-          setSettingsSearchNavigationMode("pointer")
-          settingsSearchWheelFreezeUntilRef.current = Date.now() + 200
-          hideGlobalSearchPromptPreview()
-        }}
-        visibleResults={visibleGlobalSearchResults}
-        groupedResults={groupedGlobalSearchResults}
-        getGroupLabel={(categoryId) => resolvedGlobalSearchResultCategoryLabels[categoryId]}
-        allCategoryItemLimit={GLOBAL_SEARCH_ALL_CATEGORY_ITEM_LIMIT}
-        isAllCategory={activeGlobalSearchCategory === "all"}
-        emptyText={resolvedActiveGlobalSearchCategoryText.emptyText}
-        emptyGuideTitle={getLocalizedText({
-          key: "globalSearchSyntaxEmptyGuideTitle",
-          fallback: "Try search filters",
-        })}
-        emptyGuideDescription={getLocalizedText({
-          key: "globalSearchSyntaxEmptyGuideDesc",
-          fallback: "Use filter syntax to narrow results quickly",
-        })}
-        emptyGuideExamples={[
-          {
-            id: "example:type-prompts",
-            token: "type:prompts",
-            onClick: () =>
-              applyGlobalSearchSyntaxSuggestion({
-                id: "example:type-prompts",
-                token: "type:prompts",
-                label: "type:prompts",
-                description: "",
-              }),
-          },
-          {
-            id: "example:is-pinned",
-            token: "is:pinned",
-            onClick: () =>
-              applyGlobalSearchSyntaxSuggestion({
-                id: "example:is-pinned",
-                token: "is:pinned",
-                label: "is:pinned",
-                description: "",
-              }),
-          },
-          {
-            id: "example:folder-inbox",
-            token: "folder:inbox",
-            onClick: () =>
-              applyGlobalSearchSyntaxSuggestion({
-                id: "example:folder-inbox",
-                token: "folder:inbox",
-                label: "folder:inbox",
-                description: "",
-              }),
-          },
-          {
-            id: "example:tag-work",
-            token: "tag:work",
-            onClick: () =>
-              applyGlobalSearchSyntaxSuggestion({
-                id: "example:tag-work",
-                token: "tag:work",
-                label: "tag:work",
-                description: "",
-              }),
-          },
-          {
-            id: "example:level-0",
-            token: "level:0",
-            onClick: () =>
-              applyGlobalSearchSyntaxSuggestion({
-                id: "example:level-0",
-                token: "level:0",
-                label: "level:0",
-                description: "",
-              }),
-          },
-          {
-            id: "example:date-7d",
-            token: "date:7d",
-            onClick: () =>
-              applyGlobalSearchSyntaxSuggestion({
-                id: "example:date-7d",
-                token: "date:7d",
-                label: "date:7d",
-                description: "",
-              }),
-          },
-        ]}
-        renderSearchResultItem={renderSearchResultItem}
-        resolveVisibleResultIndex={(item, fallbackIndex) =>
-          visibleSearchResultIndexMap.get(item.id) ?? fallbackIndex
-        }
-        collapseLabel={getLocalizedText({ key: "collapse", fallback: "Collapse" })}
-        moreLabel={getLocalizedText({ key: "floatingToolbarMore", fallback: "More" })}
-        onToggleCategoryGroup={handleToggleGlobalSearchGroup}
-        footerTips={getLocalizedText({
-          key: "globalSearchFooterTips",
-          fallback: "Enter to jump · ↑↓ to select · Tab category · Esc to close",
-        })}
-        promptPreview={
-          globalSearchPromptPreview && globalSearchPromptPreviewPosition ? (
-            <>
-              <div
-                ref={promptPreviewContainerRef}
-                className="settings-search-prompt-preview-float gh-markdown-preview"
-                style={{
-                  top: globalSearchPromptPreviewPosition.top,
-                  left: globalSearchPromptPreviewPosition.left,
-                }}
-                onMouseEnter={() => {
-                  clearPromptPreviewTimer()
-                  clearPromptPreviewHideTimer()
-                }}
-                onMouseLeave={() => {
-                  scheduleHideGlobalSearchPromptPreview()
-                }}
-                onClick={handleGlobalSearchPromptPreviewClick}
-                dangerouslySetInnerHTML={{
-                  __html: createSafeHTML(renderMarkdown(globalSearchPromptPreview.content, false)),
-                }}
-              />
-              <style>{getHighlightStyles()}</style>
-            </>
-          ) : undefined
-        }
-      />
+          onInputChange={(nextValue) => {
+            commitSettingsSearchInputValue(nextValue)
+            setActiveSearchSyntaxSuggestionIndex(-1)
+            setSettingsSearchActiveIndex(0)
+            const normalizedValue = nextValue.trimStart()
+
+            if (normalizedValue.startsWith("tip:") && activeGlobalSearchCategory !== "tips") {
+              setActiveGlobalSearchCategory("tips")
+            } else if (
+              !normalizedValue.startsWith("tip:") &&
+              activeGlobalSearchCategory === "tips"
+            ) {
+              setActiveGlobalSearchCategory("all")
+            }
+          }}
+          hotkeyLabel={globalSearchOverlayHotkeyLabel}
+          fuzzySearchToggleLabel={getLocalizedText({
+            key: "globalSearchFuzzySearchToggle",
+            fallback: "Fuzzy",
+          })}
+          fuzzySearchToggleAriaLabel={getLocalizedText({
+            key: "globalSearchFuzzySearchToggleAria",
+            fallback: "Toggle fuzzy search",
+          })}
+          isFuzzySearchEnabled={isGlobalSearchFuzzySearchEnabled}
+          onToggleFuzzySearch={toggleGlobalSearchFuzzySearch}
+          syntaxHelpTriggerRef={globalSearchSyntaxHelpTriggerRef}
+          syntaxHelpPopoverRef={globalSearchSyntaxHelpPopoverRef}
+          showSyntaxHelp={showGlobalSearchSyntaxHelp}
+          onToggleSyntaxHelp={() => setShowGlobalSearchSyntaxHelp((previous) => !previous)}
+          syntaxHelpTriggerAriaLabel={getLocalizedText({
+            key: "globalSearchSyntaxHelpTriggerAria",
+            fallback: "Open search syntax help",
+          })}
+          syntaxHelpTitle={globalSearchSyntaxHelpTitle}
+          syntaxHelpDescription={globalSearchSyntaxHelpDescription}
+          syntaxHelpItems={globalSearchSyntaxHelpItems}
+          onApplySyntaxHelpItem={applyGlobalSearchSyntaxHelpItem}
+          activeFilterChips={activeGlobalSearchFilterChips}
+          hasOverflowFilterChips={hasOverflowGlobalSearchFilterChips}
+          overflowFilterChipText={formatLocalizedText(
+            {
+              key: "globalSearchSyntaxChipOverflow",
+              fallback: "+{count} more",
+            },
+            {
+              count: String(
+                activeGlobalSearchSyntaxFilters.length - GLOBAL_SEARCH_FILTER_CHIP_MAX_COUNT,
+              ),
+            },
+          )}
+          filterChipRemoveTitle={getLocalizedText({
+            key: "globalSearchSyntaxChipRemove",
+            fallback: "Click to remove filter",
+          })}
+          clearFiltersLabel={getLocalizedText({ key: "clear", fallback: "Clear" })}
+          onRemoveFilterChip={handleRemoveGlobalSearchFilterChip}
+          onClearAllFilterChips={clearAllGlobalSearchSyntaxFilters}
+          shouldShowSyntaxSuggestions={shouldShowGlobalSearchSyntaxSuggestions}
+          syntaxSuggestions={globalSearchSyntaxSuggestions}
+          activeSyntaxSuggestionIndex={activeSearchSyntaxSuggestionIndex}
+          onHoverSyntaxSuggestion={setActiveSearchSyntaxSuggestionIndex}
+          onApplySyntaxSuggestion={applyGlobalSearchSyntaxSuggestion}
+          syntaxDiagnostics={activeGlobalSearchSyntaxDiagnostics}
+          resolveSyntaxDiagnosticTitle={(code) =>
+            globalSearchSyntaxDiagnosticMessages[
+              code as keyof typeof globalSearchSyntaxDiagnosticMessages
+            ] || globalSearchSyntaxDiagnosticMessages.invalidValue
+          }
+          showShortcutNudge={showGlobalSearchShortcutNudge}
+          shortcutNudgeMessage={globalSearchShortcutNudgeMessage}
+          closeLabel={getLocalizedText({ key: "close", fallback: "Close" })}
+          dismissShortcutNudgeLabel={getLocalizedText({
+            key: "globalSearchShortcutNudgeDismiss",
+            fallback: "Don’t remind me",
+          })}
+          onHideShortcutNudge={hideGlobalSearchShortcutNudge}
+          onDismissShortcutNudgeForever={dismissGlobalSearchShortcutNudgeForever}
+          categoriesLabel={getLocalizedText({
+            key: "globalSearchCategoriesLabel",
+            fallback: "Global search categories",
+          })}
+          categories={GLOBAL_SEARCH_CATEGORY_DEFINITIONS.map((category) => ({
+            id: category.id,
+            label: resolvedGlobalSearchCategoryLabels[category.id],
+            count:
+              category.id === "tips" && activeGlobalSearchCategory !== "tips"
+                ? null
+                : globalSearchResultCounts[category.id],
+          }))}
+          activeCategoryId={activeGlobalSearchCategory}
+          onSelectCategory={(categoryId) => {
+            setActiveGlobalSearchCategory(categoryId)
+            setSettingsSearchActiveIndex(0)
+          }}
+          activeContext={activeGlobalSearchContext}
+          listboxId={GLOBAL_SEARCH_RESULTS_LISTBOX_ID}
+          listboxLabel={globalSearchListboxLabel}
+          onResultsWheel={() => {
+            setSettingsSearchNavigationMode("pointer")
+            settingsSearchWheelFreezeUntilRef.current = Date.now() + 200
+            hideGlobalSearchPromptPreview()
+          }}
+          visibleResults={visibleGlobalSearchResults}
+          groupedResults={groupedGlobalSearchResults}
+          getGroupLabel={(categoryId) => resolvedGlobalSearchResultCategoryLabels[categoryId]}
+          allCategoryItemLimit={GLOBAL_SEARCH_ALL_CATEGORY_ITEM_LIMIT}
+          isAllCategory={activeGlobalSearchCategory === "all"}
+          emptyText={resolvedActiveGlobalSearchCategoryText.emptyText}
+          emptyGuideTitle={getLocalizedText({
+            key: "globalSearchSyntaxEmptyGuideTitle",
+            fallback: "Try search filters",
+          })}
+          emptyGuideDescription={getLocalizedText({
+            key: "globalSearchSyntaxEmptyGuideDesc",
+            fallback: "Use filter syntax to narrow results quickly",
+          })}
+          emptyGuideExamples={[
+            {
+              id: "example:type-prompts",
+              token: "type:prompts",
+              onClick: () =>
+                applyGlobalSearchSyntaxSuggestion({
+                  id: "example:type-prompts",
+                  token: "type:prompts",
+                  label: "type:prompts",
+                  description: "",
+                }),
+            },
+            {
+              id: "example:is-pinned",
+              token: "is:pinned",
+              onClick: () =>
+                applyGlobalSearchSyntaxSuggestion({
+                  id: "example:is-pinned",
+                  token: "is:pinned",
+                  label: "is:pinned",
+                  description: "",
+                }),
+            },
+            {
+              id: "example:folder-inbox",
+              token: "folder:inbox",
+              onClick: () =>
+                applyGlobalSearchSyntaxSuggestion({
+                  id: "example:folder-inbox",
+                  token: "folder:inbox",
+                  label: "folder:inbox",
+                  description: "",
+                }),
+            },
+            {
+              id: "example:tag-work",
+              token: "tag:work",
+              onClick: () =>
+                applyGlobalSearchSyntaxSuggestion({
+                  id: "example:tag-work",
+                  token: "tag:work",
+                  label: "tag:work",
+                  description: "",
+                }),
+            },
+            {
+              id: "example:level-0",
+              token: "level:0",
+              onClick: () =>
+                applyGlobalSearchSyntaxSuggestion({
+                  id: "example:level-0",
+                  token: "level:0",
+                  label: "level:0",
+                  description: "",
+                }),
+            },
+            {
+              id: "example:date-7d",
+              token: "date:7d",
+              onClick: () =>
+                applyGlobalSearchSyntaxSuggestion({
+                  id: "example:date-7d",
+                  token: "date:7d",
+                  label: "date:7d",
+                  description: "",
+                }),
+            },
+          ]}
+          renderSearchResultItem={renderSearchResultItem}
+          resolveVisibleResultIndex={(item, fallbackIndex) =>
+            visibleSearchResultIndexMap.get(item.id) ?? fallbackIndex
+          }
+          collapseLabel={getLocalizedText({ key: "collapse", fallback: "Collapse" })}
+          moreLabel={getLocalizedText({ key: "floatingToolbarMore", fallback: "More" })}
+          onToggleCategoryGroup={handleToggleGlobalSearchGroup}
+          footerTips={getLocalizedText({
+            key: "globalSearchFooterTips",
+            fallback: "Enter to jump · ↑↓ to select · Tab category · Esc to close",
+          })}
+          promptPreview={
+            globalSearchPromptPreview && globalSearchPromptPreviewPosition ? (
+              <>
+                <div
+                  ref={promptPreviewContainerRef}
+                  className="settings-search-prompt-preview-float gh-markdown-preview"
+                  style={{
+                    top: globalSearchPromptPreviewPosition.top,
+                    left: globalSearchPromptPreviewPosition.left,
+                  }}
+                  onMouseEnter={() => {
+                    clearPromptPreviewTimer()
+                    clearPromptPreviewHideTimer()
+                  }}
+                  onMouseLeave={() => {
+                    scheduleHideGlobalSearchPromptPreview()
+                  }}
+                  onClick={handleGlobalSearchPromptPreviewClick}
+                  dangerouslySetInnerHTML={{
+                    __html: createSafeHTML(
+                      renderMarkdown(globalSearchPromptPreview.content, false),
+                    ),
+                  }}
+                />
+                <style>{getHighlightStyles()}</style>
+              </>
+            ) : undefined
+          }
+        />
+      )}
       {floatingToolbarMoveState && (
         <FolderSelectDialog
           folders={conversationManager.getFolders()}
@@ -3961,6 +4124,7 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
       {adapter && promptManager && (settings?.features?.prompts?.enabled ?? true) && (
         <QuickQuoteActions adapter={adapter} promptManager={promptManager} />
       )}
+      {conversationManager && <ConversationSyncNotice manager={conversationManager} />}
       <LoadingOverlay
         isVisible={Boolean(exportProgress)}
         text={exportOverlayText}
@@ -4063,7 +4227,8 @@ export const App: React.FC<AppProps> = ({ adapter: propAdapter }) => {
           </div>
         </section>
       )}
-      <DisclaimerModal />
+      <DisclaimerModal onAgree={requestTour} />
+      {tourVisible && <PanelOnboardingTour onShown={markTourShown} onExit={exitTour} />}
     </div>
   )
 }

@@ -19,6 +19,25 @@ export const ja = {
     "上のボタンをクリックすると、上記の内容を読み、理解し、同意したことになります。",
   disclaimerContribute: "貢献する",
 
+  // 初回パネルツアー
+  onboardingTourAriaLabel: "パネル機能ツアー",
+  onboardingTourStepOf: "ステップ {current} / {total}",
+  onboardingTourOutlineTitle: "目次",
+  onboardingTourOutlineDesc:
+    "会話の構造をリアルタイムで解析。項目をクリックでジャンプ、検索とブックマークにも対応。",
+  onboardingTourConversationsTitle: "会話管理",
+  onboardingTourConversationsDesc:
+    "サイトの会話がここに自動同期。フォルダとタグで整理して、いつでも検索で見つかります。",
+  onboardingTourPromptsTitle: "プロンプト",
+  onboardingTourPromptsDesc:
+    "よく使うプロンプトをテンプレート化してワンクリック挿入。変数とキュー送信にも対応。",
+  onboardingTourSettingsTitle: "設定",
+  onboardingTourSettingsDesc: "テーマ、ショートカット、バックアップ、サイト適配はこの歯車から。",
+  onboardingTourSkip: "スキップ",
+  onboardingTourPrev: "戻る",
+  onboardingTourNext: "次へ",
+  onboardingTourDone: "はじめる",
+
   tabPrompts: "プロンプト",
   tabSettings: "設定",
 
@@ -105,6 +124,15 @@ export const ja = {
   sitePacksPermissionDenied:
     "「{name}」のサイトアクセスは許可されなかったため、パックは無効のままです。",
   sitePacksPermissionReviewTitle: "復元したサイトパックを再承認",
+  sitePacksPermissionAllUrlsHint:
+    "有効にするとサイトパック導入時のサイトごとの承認が不要になり、新サイト追加の更新時にブラウザで自動無効化されるのも防げます。",
+  sitePacksPermissionAllowAll: "すべてのサイトへのアクセスを許可",
+  sitePacksPermissionAllUrlsCancelled:
+    "全サイトへのアクセスは許可されませんでした。上のボタンからこのサイトのみ許可できます。",
+  sitePacksAllUrlsBannerDesc:
+    "有効にするとサイトパックやカスタムサイトのサイトごとの承認が不要になり、新サイト追加の更新時に自動無効化されるのも防げます。",
+  sitePacksEnableAdvancedAccess: "今すぐ有効化",
+  sitePacksAuthorizeAllAction: "高度なアクセスを一括許可",
   sitePacksInvalidFile: "この JSON ファイルは有効な SitePack ではありません。",
   sitePacksValidationErrorsTitle: "検証の詳細",
   sitePacksStoredIssuesTitle: "保存済みパックの問題",
@@ -154,7 +182,7 @@ export const ja = {
 
   pageContentPageDesc: "ページレイアウトと表示設定の調整",
   backupPageDesc: "データのバックアップ、クラウド同期、拡張機能の権限を管理",
-  aboutPageDesc: "AIの恩恵を、もっと身近に。",
+  aboutPageDesc: "すべての問いに、確かな軌跡を",
   tsPlasmoDesc: "ブラウザ拡張機能フレームワーク",
   tsReactDesc: "ユーザーインターフェースライブラリ",
   tsTypescriptDesc: "型定義付きJavaScript",
@@ -192,9 +220,10 @@ export const ja = {
     "「Webサイト → Ophel Atlas」で許可を変更・取り消しできます。その後Ophelに戻り、「状態を更新」をクリックします。",
   safariWebsiteAccessScopeHint:
     "ここでは全サイトへのアクセスのみを確認します。全サイトを許可していなくても、個別に許可したサイトは利用できます。",
+  permissionStronglyRecommended: "強く推奨",
   permissionWebdavAccess: "高度な機能へのアクセス",
   permissionWebdavAccessDesc:
-    "Ophel がサイトをまたいでリソースにアクセスできるようにします。WebDAV 同期、AI 画像の透かし除去、会話内の画像・添付ファイルの書き出し、Site Pack をサイトごとの承認なしで実行するために使用します。",
+    "Ophel がサイトをまたいでリソースにアクセスできるようにします。WebDAV 同期、AI 画像の透かし除去、画像・添付ファイルの書き出し、Site Pack の個別承認省略に加え、新サイト追加の更新時に自動無効化されるのを防ぎます。",
 
   // Required permissions
   permissionStorage: "ストレージ",
@@ -476,6 +505,7 @@ export const ja = {
     "有効にすると、ダブルクリックでプロンプトを直接送信します。変数付きプロンプトは確認後に送信されます。",
   promptSent: "プロンプトを送信しました",
   promptSendFailed: "送信に失敗しました。プロンプトは入力欄に残りました",
+  promptClearFailed: "入力欄を消去できませんでした。手動で消去してください。",
   promptQueued: "{count} 件をキューに追加しました",
   promptAddToQueue: "キューに追加",
   promptSplitLinesToQueue: "行ごとに分割してキューに追加",
@@ -788,6 +818,7 @@ export const ja = {
     "チャットページの幅をリアルタイムに調整します。「スマート回避」が有効な場合、パネルを開くとページが場所を空けるため、実際の幅は少し小さくなることがあります。",
   panelAvoidanceTitle: "スマート回避",
   betaBadge: "Beta",
+  settingsAdvancedToggle: "詳細オプション",
   panelAvoidanceDesc:
     "パネル表示中に現在のサイトのコンテンツ領域を自動調整します。狭い画面では自動的に無効になります。",
   widthValue: "幅",
@@ -1016,6 +1047,16 @@ export const ja = {
   conversationsSync: "同期",
   conversationsSyncTooltip: "このサイトから新しい会話をインポート",
   conversationsSyncing: "同期中...",
+  conversationsInitialSyncTitle: "会話履歴を初回同期中",
+  conversationsSyncProgress: "{count} 件の会話を読み込み済み",
+  conversationsSyncSaving: "会話を保存中…",
+  conversationsSyncStop: "同期を停止",
+  conversationsSyncStopping: "停止中…",
+  conversationsInitialSyncComplete: "初回同期が完了しました。{count} 件の会話を読み込みました",
+  conversationsSyncPartial:
+    "{count} 件の会話を保存しました。同期は未完了です。再度同期してください",
+  conversationsSyncCancelled: "同期を停止しました。{count} 件の会話を保持しました",
+  conversationsSyncFailed: "同期に失敗しました。{count} 件の会話を保持しました。再試行してください",
   conversationsSynced: "同期完了",
   conversationsAddFolder: "新規フォルダ",
   conversationsOpenInNewTab: "新しいタブで開く",
@@ -1032,10 +1073,10 @@ export const ja = {
   conversationsIcon: "アイコン",
   conversationsFolderName: "フォルダ名",
   conversationsFolderNamePlaceholder: "フォルダ名を入力",
-  conversationsSyncEmpty: "会話が見つかりませんでした",
+
   conversationsSyncNoChange: "「{folder}」は最新です",
   conversationsSyncUpdated: "{updated} 件の会話を更新しました",
-  conversationsSyncRemoved: "ローカル記録を {removed} 件削除しました",
+
   conversationsSyncNoSidebarItems:
     "サイドバーで会話が検出できませんでした。サイドバーを開いて再試行してください。",
   conversationsSyncResult: "{added} 件の会話を「{folder}」に同期しました",
@@ -1058,9 +1099,7 @@ export const ja = {
   shortcutToggleZenMode: "禅モード切替",
 
   conversationsMoved: "移動しました: ",
-  conversationsSyncDeleteTitle: "同期削除",
-  conversationsSyncDeleteMsg:
-    "クラウドで {count} 件の削除を検出しました。ローカルからも削除しますか？",
+
   deleteConvRemoteError: "パネルから削除しましたが、クラウドの削除に失敗しました",
   conversationsDeleted: "削除完了",
   // Conversation Settings
@@ -1070,6 +1109,32 @@ export const ja = {
     "同期時、サイト側でピン留めが解除された会話は、ローカルでも解除します",
   folderRainbowLabel: "フォルダのレインボー表示",
   folderRainbowDesc: "フォルダごとに背景色をランダムに設定します",
+  conversationsMissingNotice:
+    "前回の同期で {count} 件の会話が見つかりませんでした。記録は保持されています。",
+  conversationsMissingCompact: "前回見つからなかった会話：{count} 件",
+  conversationsMissingReview: "確認",
+  conversationsMissingTitle: "見つからなかった会話を確認",
+  conversationsMissingDescription:
+    "見つからない会話も削除されたとは限りません。プロジェクト内、アーカイブ済み、または未読み込みの可能性があります。",
+  conversationsMissingSearch: "タイトル、フォルダー、タグを検索",
+  conversationsMissingSelectResults: "結果をすべて選択",
+  conversationsMissingSelection: "{selected} 件選択 / 全 {total} 件",
+  conversationsMissingInvertSelection: "選択を反転",
+  conversationsMissingResolved: "これらの記録は再検出または削除済みです。整理は不要です。",
+  conversationsMissingOpen: "元の会話を新しいタブで開く",
+  conversationsMissingLocalOnly:
+    "Ophel の記録のみを削除し、サイトの会話には影響しません。カウントダウンの通知が閉じる前に元に戻せます。",
+  conversationsMissingKeep: "今はしない",
+  conversationsMissingRemove: "Ophel の記録のみ削除（{count} 件）",
+  conversationsMissingChanged:
+    "一覧が変更されました。記録は保持されています。再度確認してください。",
+  conversationsCleanupDone: "Ophel の記録を {count} 件削除しました",
+  conversationsCleanupUndoHint:
+    "{seconds} 秒後に自動で閉じます。カーソルを置くかフォーカスすると一時停止します。",
+  conversationsCleanupUndo: "元に戻す",
+  conversationsCleanupRestored: "記録と元のフォルダー、タグを復元しました",
+  conversationsSyncNoData:
+    "会話を読み取れませんでした。ローカル記録は保持されています。後で再試行してください。",
   conversationsSyncDeleteLabel: "サイト上の会話も一緒に削除",
   conversationsSyncDeleteDesc:
     "Ophel で会話を削除すると、サイト上の元の会話も削除されます。元に戻せません。",
@@ -1109,6 +1174,97 @@ export const ja = {
   exportMetaTime: "日時",
   exportMetaSource: "ソース",
   exportNotSupported: "このサイトでは出力がサポートされていません",
+  // Image export
+  exportToImage: "共有用画像",
+  imageExportTitle: "画像としてエクスポート",
+  imageExportPreview: "画像をプレビュー",
+  imageExportLayout: "出力方法",
+  imageExportSingle: "1枚の縦長画像",
+  imageExportSplit: "自動で分割",
+  imageExportSingleLimit:
+    "この解像度では縦長画像が安全なサイズを超えます。標準解像度にするか分割してください。",
+  imageExportSingleLimitNoScale:
+    "縦長画像が1枚の安全なサイズを超えます。自動分割を使用してください。",
+  imageExportUseStandard: "標準解像度にする",
+  imageExportUseSplit: "自動で分割する",
+  imageExportFormat: "画像形式",
+  imageExportTheme: "画像のテーマ",
+  imageExportQuality: "解像度",
+  imageExportStandard: "標準 · 1×",
+  imageExportHigh: "高画質 · 2×",
+  imageExportIncludeQuestions: "質問を含める",
+  imageExportBranding: "ブランド署名",
+  imageExportBrandingHint: "各画像の下部にロゴと出典を表示します。",
+  imageExportPoweredBy: "Powered by Ophel Atlas",
+  imageExportPreparing: "レイアウト、画像、図を準備中…",
+  imageExportApplying: "形式と透かしを適用中…",
+  imageExportProgress: "画像を生成中 {current} / {total}…",
+  imageExportReadySingle: "画像を 1 枚生成しました。",
+  imageExportReady: "画像を {count} 枚生成しました。",
+  imageExportPage: "画像 {index} / {total} · {width} × {height}",
+  imageExportOpenPreview: "画像を全体表示",
+  imageExportDownload: "画像をダウンロード",
+  imageExportDownloadAll: "すべてダウンロード（ZIP）",
+  imageExportCopy: "画像をコピー",
+  imageExportCopied: "コピー済み",
+  imageExportCopyHint: "コピーできるのは PNG 1 枚のみです。複数の画像は ZIP で保存できます。",
+  imageExportCopyPngOnlyHint:
+    "コピーできるのは PNG 形式のみです。PNG に切り替えるかダウンロードしてください。",
+  imageExportCopyUnavailable:
+    "このブラウザーでは画像をコピーできません。ダウンロードして共有してください。",
+  imageExportCopying: "画像をコピー中…",
+  imageExportCopyFailed: "コピーできませんでした。再試行するか画像を保存してください。",
+  imageExportImageFailed:
+    "画像を読み込めませんでした。添付ファイルにアクセスできることを確認してください。",
+  imageExportDiagramFailed:
+    "Mermaid の図を描画できませんでした。構文を確認して再試行してください。",
+  imageExportRenderFailed: "画像を生成できませんでした。再試行してください。",
+  imageExportLimit: "内容が画像の上限を超えています。選択する区間を減らしてください。",
+  imageExportContentChanged:
+    "会話の区間が変更されました。閉じてから出力する内容を選び直してください。",
+  imageExportEmpty: "出力する内容がありません。質問を含めるか、別の区間を選択してください。",
+  imageExportRetry: "再生成",
+
+  imageExportFollowTheme: "テーマに合わせる",
+  imageExportContent: "内容",
+  imageExportEditTitle: "画像タイトル",
+  imageExportShowTitle: "タイトルを表示",
+  imageExportShowSource: "出典を表示",
+  imageExportShowTime: "書き出し日時を表示",
+  imageExportTypography: "レイアウトと外観",
+  imageExportWidth: "画像の幅",
+  imageExportNarrow: "狭い",
+  imageExportWide: "広い",
+  imageExportFontSize: "本文の文字サイズ",
+  imageExportSmall: "小",
+  imageExportMedium: "標準",
+  imageExportLarge: "大",
+  imageExportAppearance: "外観",
+  imageExportPaper: "用紙",
+  imageExportCard: "カード",
+  imageExportShadow: "影",
+  imageExportWatermark: "透かし",
+  imageExportWatermarkText: "透かしのテキスト",
+  imageExportWatermarkPlaceholder: "透かしを表示する文字を入力",
+  imageExportWatermarkMode: "透かしの配置",
+  imageExportWatermarkFooter: "下部に署名",
+  imageExportWatermarkTile: "画像全体に繰り返す",
+  imageExportWatermarkColor: "文字色",
+  imageExportWatermarkAutoColor: "文字色を自動調整",
+  imageExportWatermarkOpacity: "不透明度",
+  imageExportWatermarkSize: "文字サイズ",
+  imageExportWatermarkAdvanced: "透かしの詳細設定",
+  imageExportWatermarkRotation: "回転角度",
+  imageExportWatermarkGapX: "横の間隔",
+  imageExportWatermarkGapY: "縦の間隔",
+  imageExportWatermarkStagger: "交互に配置",
+  imageExportReset: "初期設定に戻す",
+  imageExportUndoReset: "元に戻す",
+  imageExportRemembered: "書き出し設定は自動保存されます。変更したタイトルは今回のみ適用されます。",
+  imageExportZoom: "プレビュー倍率",
+  imageExportFit: "幅に合わせる",
+  imageExportTotalSize: "合計：{size}",
+
   exportToTXT: "TXT形式",
   exportToHTML: "HTML",
   exportMetaUrl: "リンク",
@@ -1247,6 +1403,21 @@ export const ja = {
   webdavUploadBtn: "アップロード",
   webdavDownloadBtn: "ダウンロード",
   webdavDownloadConfirm: "ダウンロードすると現在のデータは上書きされます。続行しますか？",
+  webdavAutoBackup: "自動バックアップ",
+  webdavAutoBackupDesc:
+    "読書履歴を除いて定期的にアップロードします。端末ごとに最新 7 件を保持し、復元は手動で行います。",
+  webdavAutoBackupInterval: "バックアップ間隔",
+  webdavAutoBackupHourly: "1 時間ごと",
+  webdavAutoBackupHours: "{hours} 時間ごと",
+  webdavAutoBackupUserscriptHint:
+    "ユーザースクリプト版では、Ophel が動作するページを少なくとも 1 つ開いておく必要があります。すべて閉じると自動バックアップは停止します。",
+  webdavBackupFailed:
+    "前回のバックアップまたは復元に失敗しました。設定とネットワークを確認して手動で再試行してください。",
+  webdavBusy: "バックアップまたは復元を実行中です。しばらくしてから再試行してください。",
+  webdavCleanupFailed:
+    "バックアップはアップロードされましたが、古い自動バックアップを削除できませんでした（{detail}）。",
+  webdavPermissionDenied:
+    "WebDAV サーバーへのアクセス権限がありません。設定を再保存してアクセスを許可してください。",
   webdavLastSync: "前回の同期：{time}",
   webdavConnectionSuccess: "接続成功",
   webdavUploadSuccess: "アップロード成功",
@@ -1333,7 +1504,8 @@ export const ja = {
 
   // ======== Permission Request Dialog ========
   permAllUrlsTitle: "すべてのサイトへのアクセス権限が必要",
-  permAllUrlsDesc: "WebDAV同期およびAI画像の透かし除去機能に必要です。",
+  permAllUrlsDesc:
+    "WebDAV 同期、AI 画像の透かし除去、画像・添付ファイルの書き出し、Site Pack の個別承認省略、および新サイト追加の更新時の自動無効化防止に使用します。",
   permWebdavTitle: "ネットワークアクセス権限が必要",
   permWebdavDesc:
     "WebDAV同期にはサーバーへのアクセス許可が必要です。承認後、バックアップ機能が利用可能になります。",
@@ -1354,7 +1526,7 @@ export const ja = {
   revokeConfirmNotifications:
     "通知権限を取り消しますか？\n\n[デスクトップ通知] 機能が自動的に無効になります。再利用には再度承認が必要です。",
   revokeConfirmWebdav:
-    "高度なアクセス権限を取り消しますか？\n\n[透かし除去] および [WebDAV同期] 機能が自動的に無効になります。再利用には再度承認が必要です。",
+    "高度なアクセス権限を取り消しますか？\n\n[透かし除去] および [WebDAV同期] 機能が自動的に無効になり、インストール済みのサイトパックも個別再承認が必要になる場合があります。",
   warning: "警告",
   windowClosing: "ウィンドウを閉じています...",
   allow: "許可",
@@ -1424,6 +1596,8 @@ export const ja = {
   shortcutTogglePanelMode: "パネルモードを切り替える（スナップ/フロート）",
   shortcutToggleTheme: "テーマ切り替え",
   shortcutOpenSettings: "設定を開く",
+  shortcutSwitchTabGroup: "パネルのタブ切り替え",
+  shortcutExpandLevelGroup: "指定した階層まで展開",
   shortcutSwitchTab1: "第1タブへ",
   shortcutSwitchTab2: "第2タブへ",
   shortcutSwitchTab3: "第3タブへ",
@@ -1643,14 +1817,14 @@ export const ja = {
   exportAttachmentsLabel: "添付ファイル",
   exportPackagingLabel: "Markdownエクスポート方式",
   exportDefaultFormatLabel: "デフォルトのエクスポート形式",
-  exportDefaultFormatDesc:
-    "ショートカットキーとワンクリック書き出しで使う既定の形式を設定します（Markdown / JSON / TXT / HTML）",
+  exportDefaultFormatDesc: "ショートカットキーとワンクリック書き出しで使う既定の形式を設定します",
 
   exportPackagingDesc:
     "ZIPにはMarkdownファイルとダウンロード可能な添付ファイルが含まれ、添付ファイルはassetsに保存され相対パスで参照されます",
   exportPackagingMarkdown: "Markdown",
   exportPackagingZip: "ZIP",
   exportFormat: "エクスポート形式",
+  exportQuickCopy: "クイックコピー",
   exportOptions: "エクスポート設定",
   exportPackagingZipOption: "ZIP圧縮ファイルとして保存 (添付ファイル含む)",
   exportConversationTitle: "対話をエクスポート",

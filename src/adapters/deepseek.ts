@@ -22,6 +22,7 @@ import { htmlToMarkdown, type ExportBundle, type ExportMessage } from "~utils/ex
 import { t } from "~utils/i18n"
 import { EVENT_OUTLINE_DATA_UPDATED } from "~utils/messaging"
 import { hashOutlineText, stripMarkdownInline } from "~utils/outline-heading-cache"
+import { runAfterThemeTransition } from "~utils/theme-transition"
 
 import {
   SiteAdapter,
@@ -273,7 +274,7 @@ export class DeepSeekAdapter extends SiteAdapter {
     return title.replace(/\s*[-|]\s*DeepSeek$/i, "").trim() || null
   }
 
-  getCurrentCid(): string | null {
+  getCurrentCid(): string | undefined {
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i)
@@ -292,7 +293,7 @@ export class DeepSeekAdapter extends SiteAdapter {
       // ignore malformed localStorage data
     }
 
-    return null
+    return undefined
   }
 
   getConversationList(): ConversationInfo[] {
@@ -411,21 +412,8 @@ export class DeepSeekAdapter extends SiteAdapter {
   }
 
   navigateToConversation(id: string, url?: string): boolean {
-    if ((this.config.conversation.navigationStrategy ?? "click-item") !== "location") {
-      const conversationLink = this.config.conversation.itemSelector
-      const link = document.querySelector(
-        `${conversationLink}[href*="/a/chat/s/${id}"]`,
-      ) as HTMLElement | null
-
-      if (link) {
-        link.click()
-        return true
-      }
-    }
-
     const path = this.config.conversation.urlTemplate.replace("{id}", encodeURIComponent(id))
     const targetUrl = url || new URL(path, DEEPSEEK_HOME_URL).toString()
-    // 降级：优先 history 导航免刷新（路由响应 popstate，已实测），失败再整页刷新
     if (this.navigateViaHistory(targetUrl)) return true
     return super.navigateToConversation(id, targetUrl)
   }
@@ -532,7 +520,7 @@ export class DeepSeekAdapter extends SiteAdapter {
     while (!this.isVirtualScrollConversation()) {
       if (signal?.aborted) return false
       if (Date.now() >= deadline) {
-        console.warn("[Ophel] Reading history restore skipped: DeepSeek message list not ready")
+        console.debug("[Ophel] Reading history restore skipped: DeepSeek message list not ready")
         return false
       }
       await this.sleep(100)
@@ -546,7 +534,7 @@ export class DeepSeekAdapter extends SiteAdapter {
     const quiet = await waitForVirtualScrollQuiet(() => this.getScrollContainer(), signal)
     if (signal?.aborted) return false
     if (!quiet) {
-      console.warn("[Ophel] Reading history restore skipped: DeepSeek page kept scrolling")
+      console.debug("[Ophel] Reading history restore skipped: DeepSeek page kept scrolling")
       return false
     }
 
@@ -557,7 +545,7 @@ export class DeepSeekAdapter extends SiteAdapter {
     const row = await this.probeMountVirtualRow(rowKey, container, outlineData, null, signal)
     if (signal?.aborted) return false
     if (!row) {
-      console.warn("[Ophel] Reading history restore skipped: DeepSeek message not found", rowKey)
+      console.debug("[Ophel] Reading history restore skipped: DeepSeek message not found", rowKey)
       return false
     }
 
@@ -565,7 +553,7 @@ export class DeepSeekAdapter extends SiteAdapter {
     if (anchor.textSignature) {
       const current = (row.textContent || "").trim().substring(0, 50)
       if (current !== anchor.textSignature) {
-        console.warn(
+        console.debug(
           "[Ophel] Reading history restore skipped: DeepSeek message content changed",
           rowKey,
         )
@@ -621,7 +609,7 @@ export class DeepSeekAdapter extends SiteAdapter {
       const visualOffset =
         finalRow.getBoundingClientRect().top - finalContainer.getBoundingClientRect().top
       if (Math.abs(visualOffset + offset) <= 240) {
-        console.warn(
+        console.debug(
           "[Ophel] Reading history restore accepted with loose alignment",
           samples.slice(-12),
         )
@@ -1836,10 +1824,6 @@ export class DeepSeekAdapter extends SiteAdapter {
     return null
   }
 
-  getNewChatButtonSelectors(): string[] {
-    return [...this.config.selectors.newChatButton]
-  }
-
   getWidthSelectors() {
     return this.config.widthSelectors.map((selector) => ({ ...selector }))
   }
@@ -1959,8 +1943,8 @@ export class DeepSeekAdapter extends SiteAdapter {
 
       const body = document.body
       if (body) {
-        body.classList.remove("light", "dark")
-        body.classList.add("change-theme", resolvedMode)
+        body.classList.remove("light", "dark", "change-theme")
+        body.classList.add(resolvedMode)
 
         if (resolvedMode === "dark") {
           body.setAttribute("data-ds-dark-theme", "dark")
@@ -1969,21 +1953,17 @@ export class DeepSeekAdapter extends SiteAdapter {
         }
 
         body.style.colorScheme = resolvedMode
-
-        window.setTimeout(() => {
-          if (document.body === body) {
-            body.classList.remove("change-theme")
-          }
-        }, 300)
       }
 
-      window.dispatchEvent(
-        new StorageEvent("storage", {
-          key: THEME_STORAGE_KEY,
-          newValue: themeData,
-          storageArea: localStorage,
-        }),
-      )
+      runAfterThemeTransition(() => {
+        window.dispatchEvent(
+          new StorageEvent("storage", {
+            key: THEME_STORAGE_KEY,
+            newValue: themeData,
+            storageArea: localStorage,
+          }),
+        )
+      }, `storage:${THEME_STORAGE_KEY}`)
 
       return true
     } catch (error) {

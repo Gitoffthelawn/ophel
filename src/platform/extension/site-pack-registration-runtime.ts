@@ -1,5 +1,7 @@
 import type { PackManager } from "~core/pack-manager"
+import { MSG_PERMISSION_REQUEST_RESULT } from "~utils/messaging"
 
+import { extensionCapabilities } from "./browser-policy"
 import {
   createSitePackRegistrationManager,
   type ManifestContentScriptDescriptor,
@@ -8,11 +10,23 @@ import {
 import { extensionStorage } from "./storage"
 
 const SITE_PACK_PERMISSION_WINDOW_TIMEOUT_MS = 120_000
+const SITE_PACK_PERMISSION_WINDOW_WIDTH = 480
+const SITE_PACK_PERMISSION_WINDOW_HEIGHT = 480
 
 type PermissionAddedListener = Parameters<typeof chrome.permissions.onAdded.addListener>[0]
+type RuntimeMessageListener = Parameters<typeof chrome.runtime.onMessage.addListener>[0]
 
-const permissionAddedEvent = chrome.permissions.onAdded as typeof chrome.permissions.onAdded & {
-  removeListener(callback: PermissionAddedListener): void
+const getPermissionAddedEvent = () =>
+  chrome.permissions.onAdded as typeof chrome.permissions.onAdded & {
+    removeListener(callback: PermissionAddedListener): void
+  }
+
+const isPermRequestSender = (sender: chrome.runtime.MessageSender): boolean => {
+  if (sender.id !== chrome.runtime.id || typeof sender.url !== "string") return false
+  const base = chrome.runtime.getURL("tabs/perm-request.html")
+  return (
+    sender.url === base || sender.url.startsWith(`${base}?`) || sender.url.startsWith(`${base}#`)
+  )
 }
 
 const getPermissionWindowPosition = async (): Promise<{
@@ -20,14 +34,20 @@ const getPermissionWindowPosition = async (): Promise<{
   top?: number
 }> => {
   const currentWindow = await chrome.windows.getCurrent()
-  const width = 450
-  const height = 380
   return {
     ...(currentWindow.left !== undefined && currentWindow.width !== undefined
-      ? { left: currentWindow.left + Math.round((currentWindow.width - width) / 2) }
+      ? {
+          left:
+            currentWindow.left +
+            Math.round((currentWindow.width - SITE_PACK_PERMISSION_WINDOW_WIDTH) / 2),
+        }
       : {}),
     ...(currentWindow.top !== undefined && currentWindow.height !== undefined
-      ? { top: currentWindow.top + Math.round((currentWindow.height - height) / 2) }
+      ? {
+          top:
+            currentWindow.top +
+            Math.round((currentWindow.height - SITE_PACK_PERMISSION_WINDOW_HEIGHT) / 2),
+        }
       : {}),
   }
 }
@@ -37,6 +57,7 @@ const waitForPermissionWindow = async (
   origins: readonly string[],
 ): Promise<boolean> =>
   new Promise<boolean>((resolve, reject) => {
+    const permissionAddedEvent = getPermissionAddedEvent()
     let settled = false
 
     const cleanup = () => {
@@ -88,7 +109,60 @@ const waitForPermissionWindow = async (
     void verify(false)
   })
 
-const requestSitePackOrigins = async (
+// 单窗口浏览器不支持独立 popup 窗口，改用新标签页打开授权页并通过权限变更或回传消息结束等待
+const waitForPermissionTab = async (
+  requestId: string,
+  origins: readonly string[],
+): Promise<boolean> =>
+  new Promise<boolean>((resolve, reject) => {
+    const permissionAddedEvent = getPermissionAddedEvent()
+    let settled = false
+
+    const cleanup = () => {
+      permissionAddedEvent.removeListener(handlePermissionAdded)
+      chrome.runtime.onMessage.removeListener(handleRuntimeMessage)
+      clearTimeout(timeoutId)
+    }
+
+    const finish = (granted: boolean) => {
+      if (settled) return
+      settled = true
+      cleanup()
+      resolve(granted)
+    }
+
+    const verify = async (finishWhenMissing: boolean) => {
+      try {
+        const granted = await chrome.permissions.contains({ origins: [...origins] })
+        if (granted || finishWhenMissing) finish(granted)
+      } catch (error) {
+        if (settled) return
+        settled = true
+        cleanup()
+        reject(error)
+      }
+    }
+
+    const handlePermissionAdded = () => void verify(false)
+
+    const handleRuntimeMessage: RuntimeMessageListener = (message, sender) => {
+      if (
+        !isPermRequestSender(sender) ||
+        message?.type !== MSG_PERMISSION_REQUEST_RESULT ||
+        message?.requestId !== requestId
+      ) {
+        return
+      }
+      void verify(true)
+    }
+
+    const timeoutId = setTimeout(() => void verify(true), SITE_PACK_PERMISSION_WINDOW_TIMEOUT_MS)
+    permissionAddedEvent.addListener(handlePermissionAdded)
+    chrome.runtime.onMessage.addListener(handleRuntimeMessage)
+    void verify(false)
+  })
+
+export const requestSitePackOrigins = async (
   context: SitePackOriginPermissionRequestContext,
   origins: readonly string[],
 ): Promise<boolean> => {
@@ -97,12 +171,28 @@ const requestSitePackOrigins = async (
     name: context.name,
   })
   origins.forEach((origin) => params.append("origin", origin))
+
+  const usePopupWindow =
+    extensionCapabilities.popupWindows &&
+    typeof chrome.windows?.create === "function" &&
+    typeof chrome.windows?.onRemoved?.addListener === "function"
+
+  if (!usePopupWindow) {
+    const requestId = crypto.randomUUID()
+    params.set("requestId", requestId)
+    await chrome.tabs.create({
+      url: chrome.runtime.getURL(`tabs/perm-request.html?${params.toString()}`),
+      active: true,
+    })
+    return waitForPermissionTab(requestId, origins)
+  }
+
   const position = await getPermissionWindowPosition()
   const permissionWindow = await chrome.windows.create({
     url: chrome.runtime.getURL(`tabs/perm-request.html?${params.toString()}`),
     type: "popup",
-    width: 450,
-    height: 380,
+    width: SITE_PACK_PERMISSION_WINDOW_WIDTH,
+    height: SITE_PACK_PERMISSION_WINDOW_HEIGHT,
     ...position,
     focused: true,
   })

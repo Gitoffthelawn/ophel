@@ -18,6 +18,25 @@ export const ko = {
   disclaimerAgreeNote: "위 버튼을 클릭하면 위 내용을 읽고 이해했으며 동의한 것으로 간주됩니다.",
   disclaimerContribute: "기여하기",
 
+  // 첫 실행 패널 둘러보기
+  onboardingTourAriaLabel: "패널 기능 둘러보기",
+  onboardingTourStepOf: "{current}/{total}단계",
+  onboardingTourOutlineTitle: "개요",
+  onboardingTourOutlineDesc:
+    "대화 구조를 실시간으로 분석합니다. 항목을 클릭해 바로 이동하고, 검색과 북마크도 지원합니다.",
+  onboardingTourConversationsTitle: "대화",
+  onboardingTourConversationsDesc:
+    "사이트의 대화가 여기에 자동으로 동기화됩니다. 폴더와 태그로 정리하고 언제든 검색하세요.",
+  onboardingTourPromptsTitle: "프롬프트",
+  onboardingTourPromptsDesc:
+    "자주 쓰는 프롬프트를 템플릿으로 저장해 한 번의 클릭으로 삽입하고, 변수와 대기열 전송을 지원합니다.",
+  onboardingTourSettingsTitle: "설정",
+  onboardingTourSettingsDesc: "테마, 단축키, 백업, 사이트 어댑터는 이 톱니바퀴에서 열 수 있습니다.",
+  onboardingTourSkip: "건너뛰기",
+  onboardingTourPrev: "이전",
+  onboardingTourNext: "다음",
+  onboardingTourDone: "시작하기",
+
   tabPrompts: "프롬프트",
   tabSettings: "설정",
 
@@ -104,6 +123,15 @@ export const ko = {
   sitePacksPermissionDenied:
     '"{name}"의 사이트 접근 권한이 허용되지 않아 팩이 비활성화 상태로 유지됩니다.',
   sitePacksPermissionReviewTitle: "복원한 사이트 팩 다시 승인",
+  sitePacksPermissionAllUrlsHint:
+    "활성화하면 사이트 팩 설치 시 사이트별 승인 없이 실행되며, 업데이트로 새 사이트가 추가될 때 브라우저가 확장을 자동 비활성화하는 것도 방지합니다.",
+  sitePacksPermissionAllowAll: "모든 사이트 액세스 허용",
+  sitePacksPermissionAllUrlsCancelled:
+    "모든 사이트 액세스가 허용되지 않았습니다. 위 버튼을 눌러 현재 사이트만 허용할 수 있습니다.",
+  sitePacksAllUrlsBannerDesc:
+    "활성화하면 사이트 팩 및 사용자 지정 사이트 추가 시 사이트별 승인이 필요 없으며, 업데이트로 새 사이트가 추가되어도 자동 비활성화되지 않습니다.",
+  sitePacksEnableAdvancedAccess: "지금 활성화",
+  sitePacksAuthorizeAllAction: "고급 액세스 일괄 허용",
   sitePacksInvalidFile: "이 JSON 파일은 유효한 SitePack이 아닙니다.",
   sitePacksValidationErrorsTitle: "검증 세부 정보",
   sitePacksStoredIssuesTitle: "저장된 팩 문제",
@@ -152,7 +180,7 @@ export const ko = {
 
   pageContentPageDesc: "페이지 레이아웃 및 콘텐츠 표시 조정",
   backupPageDesc: "데이터 백업, 클라우드 동기화 및 확장 권한 관리",
-  aboutPageDesc: "AI의 혜택을 더 가까이.",
+  aboutPageDesc: "모든 질문에 발자취를",
   tsPlasmoDesc: "브라우저 확장 프로그램 프레임워크",
   tsReactDesc: "사용자 인터페이스 라이브러리",
   tsTypescriptDesc: "타입이 지정된 JavaScript",
@@ -190,9 +218,10 @@ export const ko = {
     "“웹사이트 → Ophel Atlas”에서 권한을 변경하거나 취소할 수 있습니다. 완료 후 Ophel로 돌아와 “상태 새로고침”을 클릭하세요.",
   safariWebsiteAccessScopeHint:
     "여기서는 모든 웹사이트 접근 권한만 확인합니다. 모든 웹사이트를 허용하지 않아도 개별적으로 허용한 웹사이트는 사용할 수 있습니다.",
+  permissionStronglyRecommended: "강력 권장",
   permissionWebdavAccess: "고급 기능 액세스",
   permissionWebdavAccessDesc:
-    "Ophel이 사이트 간 리소스에 액세스할 수 있도록 합니다. WebDAV 동기화, AI 이미지 워터마크 제거, 대화의 이미지/첨부파일 내보내기, 사이트별 승인 없이 Site Pack 실행에 사용됩니다.",
+    "Ophel이 사이트 간 리소스에 액세스할 수 있도록 합니다. WebDAV 동기화, AI 이미지 워터마크 제거, 이미지/첨부파일 내보내기, 사이트별 승인 없이 Site Pack 실행 및 업데이트로 새 사이트가 추가될 때 자동 비활성화 방지에 사용됩니다.",
 
   // Required permissions
   permissionStorage: "저장소",
@@ -468,6 +497,7 @@ export const ko = {
     "활성화하면 프롬프트를 더블클릭해 바로 전송합니다. 변수가 있는 프롬프트는 확인 후 전송됩니다.",
   promptSent: "프롬프트 전송됨",
   promptSendFailed: "전송에 실패했습니다. 프롬프트는 입력창에 유지됩니다",
+  promptClearFailed: "입력창을 비우지 못했습니다. 직접 비워 주세요.",
   promptQueued: "{count}개의 프롬프트를 대기열에 추가했습니다",
   promptAddToQueue: "대기열에 추가",
   promptSplitLinesToQueue: "줄 단위로 나누어 대기열에 추가",
@@ -773,6 +803,7 @@ export const ko = {
     "채팅 페이지 너비를 실시간으로 조정합니다. 스마트 회피가 켜져 있으면 패널이 열릴 때 페이지가 공간을 비워 주므로 실제 너비가 조금 줄어들 수 있습니다.",
   panelAvoidanceTitle: "스마트 회피",
   betaBadge: "Beta",
+  settingsAdvancedToggle: "고급 옵션",
   panelAvoidanceDesc:
     "패널이 열려 있을 때 현재 사이트의 콘텐츠 영역을 자동으로 조정합니다. 좁은 화면에서는 자동으로 비활성화됩니다.",
   widthValue: "너비 값",
@@ -984,6 +1015,17 @@ export const ko = {
   conversationsSync: "동기화",
   conversationsSyncTooltip: "현재 사이트에서 새 대화 가져오기",
   conversationsSyncing: "동기화 중...",
+  conversationsInitialSyncTitle: "대화 기록 최초 동기화 중",
+  conversationsSyncProgress: "대화 {count}개 읽음",
+  conversationsSyncSaving: "대화 저장 중…",
+  conversationsSyncStop: "동기화 중지",
+  conversationsSyncStopping: "중지 중…",
+  conversationsInitialSyncComplete: "최초 동기화 완료: 대화 {count}개 읽음",
+  conversationsSyncPartial:
+    "대화 {count}개를 저장했습니다. 동기화가 완료되지 않았습니다. 다시 동기화해 주세요.",
+  conversationsSyncCancelled: "동기화를 중지했습니다. 대화 {count}개를 유지했습니다.",
+  conversationsSyncFailed:
+    "동기화에 실패했습니다. 대화 {count}개를 유지했습니다. 다시 시도해 주세요.",
   conversationsSynced: "동기화됨",
   conversationsAddFolder: "새 폴더",
   conversationsOpenInNewTab: "새 탭에서 열기",
@@ -1000,10 +1042,10 @@ export const ko = {
   conversationsIcon: "아이콘",
   conversationsFolderName: "이름",
   conversationsFolderNamePlaceholder: "폴더 이름 입력",
-  conversationsSyncEmpty: "대화를 찾을 수 없습니다",
+
   conversationsSyncNoChange: "“{folder}”이(가) 최신 상태입니다",
   conversationsSyncUpdated: "{updated}개 대화를 업데이트했습니다",
-  conversationsSyncRemoved: "로컬 기록 {removed}개를 제거했습니다",
+
   conversationsSyncNoSidebarItems:
     "사이드바에서 대화를 찾지 못했습니다. 사이드바를 열고 다시 시도해 주세요.",
   conversationsSyncResult: "{added}개 대화를 “{folder}”에 동기화했습니다",
@@ -1023,9 +1065,7 @@ export const ko = {
   conversationsMoveTo: "대화 이동",
   conversationsSetTag: "태그 설정",
   conversationsMoved: "다음으로 이동됨: ",
-  conversationsSyncDeleteTitle: "삭제 동기화",
-  conversationsSyncDeleteMsg:
-    "클라우드에서 {count}개의 대화가 삭제된 것을 감지했습니다. 로컬 기록도 동기화하여 삭제하시겠습니까?",
+
   deleteConvRemoteError: "패널에서 제거됨, 하지만 클라우드 삭제 실패",
   conversationsDeleted: "삭제됨",
   // Conversation Settings
@@ -1035,6 +1075,31 @@ export const ko = {
     "동기화할 때 사이트에서 고정 해제된 대화는 로컬에서도 고정 해제합니다",
   folderRainbowLabel: "폴더 무지개 색상",
   folderRainbowDesc: "폴더에 서로 다른 배경색 할당",
+  conversationsMissingNotice:
+    "지난 동기화에서 대화 {count}개를 찾지 못했습니다. 기록은 보존되었습니다.",
+  conversationsMissingCompact: "지난 동기화에서 찾지 못한 대화 {count}개",
+  conversationsMissingReview: "검토",
+  conversationsMissingTitle: "찾지 못한 대화 검토",
+  conversationsMissingDescription:
+    "찾지 못했다고 삭제된 것은 아닙니다. 프로젝트로 이동했거나 보관되었거나 아직 로드되지 않았을 수 있습니다.",
+  conversationsMissingSearch: "제목, 폴더 또는 태그 검색",
+  conversationsMissingSelectResults: "결과 모두 선택",
+  conversationsMissingSelection: "{selected}개 선택 / 전체 {total}개",
+  conversationsMissingInvertSelection: "선택 반전",
+  conversationsMissingResolved: "다시 발견되었거나 제거된 기록입니다. 정리할 항목이 없습니다.",
+  conversationsMissingOpen: "새 탭에서 원래 대화 열기",
+  conversationsMissingLocalOnly:
+    "Ophel 기록만 삭제하며 사이트 대화에는 영향을 주지 않습니다. 카운트다운 알림이 사라지기 전에 실행 취소할 수 있습니다.",
+  conversationsMissingKeep: "나중에",
+  conversationsMissingRemove: "Ophel 기록만 삭제 ({count}개)",
+  conversationsMissingChanged: "목록이 변경되었습니다. 기록은 보존되었으니 다시 검토하세요.",
+  conversationsCleanupDone: "Ophel 기록 {count}개 삭제됨",
+  conversationsCleanupUndoHint:
+    "{seconds}초 후 자동으로 닫힙니다. 마우스를 올리거나 포커스하면 카운트다운이 일시 중지됩니다.",
+  conversationsCleanupUndo: "실행 취소",
+  conversationsCleanupRestored: "기록과 원래 폴더, 태그를 복원했습니다",
+  conversationsSyncNoData:
+    "대화를 읽지 못했습니다. 로컬 기록은 보존되었습니다. 나중에 다시 시도하세요.",
   conversationsSyncDeleteLabel: "사이트의 대화도 함께 삭제",
   conversationsSyncDeleteDesc:
     "Ophel에서 대화를 삭제하면 사이트의 원본 대화도 함께 삭제됩니다. 되돌릴 수 없습니다.",
@@ -1073,6 +1138,94 @@ export const ko = {
   exportMetaTime: "시간",
   exportMetaSource: "소스",
   exportNotSupported: "이 사이트에서는 내보내기를 지원하지 않습니다",
+  // Image export
+  exportToImage: "공유 이미지",
+  imageExportTitle: "이미지로 내보내기",
+  imageExportPreview: "이미지 미리 보기",
+  imageExportLayout: "출력 방식",
+  imageExportSingle: "긴 이미지 한 장",
+  imageExportSplit: "자동 분할",
+  imageExportSingleLimit:
+    "현재 해상도에서 이미지가 안전한 크기를 초과합니다. 표준 해상도를 사용하거나 분할하세요.",
+  imageExportSingleLimitNoScale: "이미지 한 장의 안전한 크기를 초과합니다. 자동 분할을 사용하세요.",
+  imageExportUseStandard: "표준 해상도 사용",
+  imageExportUseSplit: "자동으로 분할",
+  imageExportFormat: "이미지 형식",
+  imageExportTheme: "이미지 테마",
+  imageExportQuality: "해상도",
+  imageExportStandard: "표준 · 1×",
+  imageExportHigh: "고화질 · 2×",
+  imageExportIncludeQuestions: "질문 포함",
+  imageExportBranding: "브랜드 서명",
+  imageExportBrandingHint: "각 이미지 하단에 로고와 출처를 표시합니다.",
+  imageExportPoweredBy: "Powered by Ophel Atlas",
+  imageExportPreparing: "레이아웃, 이미지 및 다이어그램 준비 중…",
+  imageExportApplying: "형식 및 워터마크 적용 중…",
+  imageExportProgress: "이미지 생성 중 {current} / {total}…",
+  imageExportReadySingle: "이미지 1개가 준비되었습니다.",
+  imageExportReady: "이미지 {count}개가 준비되었습니다.",
+  imageExportPage: "이미지 {index} / {total} · {width} × {height}",
+  imageExportOpenPreview: "전체 이미지 열기",
+  imageExportDownload: "이미지 다운로드",
+  imageExportDownloadAll: "모두 다운로드 (ZIP)",
+  imageExportCopy: "이미지 복사",
+  imageExportCopied: "복사됨",
+  imageExportCopyHint: "단일 PNG만 복사할 수 있습니다. 여러 이미지는 ZIP으로 다운로드하세요.",
+  imageExportCopyPngOnlyHint: "PNG 형식만 복사할 수 있습니다. PNG로 전환하거나 다운로드하세요.",
+  imageExportCopyUnavailable:
+    "이 브라우저에서는 이미지 복사를 사용할 수 없습니다. 다운로드하여 공유하세요.",
+  imageExportCopying: "이미지 복사 중…",
+  imageExportCopyFailed: "이미지를 복사하지 못했습니다. 다시 시도하거나 다운로드하세요.",
+  imageExportImageFailed: "이미지를 불러오지 못했습니다. 첨부 파일에 접근할 수 있는지 확인하세요.",
+  imageExportDiagramFailed:
+    "Mermaid 다이어그램을 렌더링하지 못했습니다. 문법을 확인하고 다시 시도하세요.",
+  imageExportRenderFailed: "이미지를 생성하지 못했습니다. 다시 시도하세요.",
+  imageExportLimit: "내용이 이미지 생성 한도를 초과합니다. 선택한 구간을 줄여 주세요.",
+  imageExportContentChanged: "대화 구간이 변경되었습니다. 닫은 후 내보낼 내용을 다시 선택하세요.",
+  imageExportEmpty: "내보낼 내용이 없습니다. 질문을 포함하거나 다른 구간을 선택하세요.",
+  imageExportRetry: "다시 생성",
+
+  imageExportFollowTheme: "테마 따르기",
+  imageExportContent: "내용",
+  imageExportEditTitle: "이미지 제목",
+  imageExportShowTitle: "제목 표시",
+  imageExportShowSource: "출처 표시",
+  imageExportShowTime: "내보낸 시간 표시",
+  imageExportTypography: "레이아웃 및 모양",
+  imageExportWidth: "이미지 너비",
+  imageExportNarrow: "좁게",
+  imageExportWide: "넓게",
+  imageExportFontSize: "본문 글자 크기",
+  imageExportSmall: "작게",
+  imageExportMedium: "기본",
+  imageExportLarge: "크게",
+  imageExportAppearance: "모양",
+  imageExportPaper: "종이",
+  imageExportCard: "카드",
+  imageExportShadow: "그림자",
+  imageExportWatermark: "워터마크",
+  imageExportWatermarkText: "워터마크 문구",
+  imageExportWatermarkPlaceholder: "워터마크로 표시할 텍스트 입력",
+  imageExportWatermarkMode: "워터마크 위치",
+  imageExportWatermarkFooter: "하단 서명",
+  imageExportWatermarkTile: "전체에 반복",
+  imageExportWatermarkColor: "글자 색상",
+  imageExportWatermarkAutoColor: "글자 색상 자동 조정",
+  imageExportWatermarkOpacity: "불투명도",
+  imageExportWatermarkSize: "글자 크기",
+  imageExportWatermarkAdvanced: "워터마크 고급 설정",
+  imageExportWatermarkRotation: "회전 각도",
+  imageExportWatermarkGapX: "가로 간격",
+  imageExportWatermarkGapY: "세로 간격",
+  imageExportWatermarkStagger: "엇갈리게 배치",
+  imageExportReset: "기본값 복원",
+  imageExportUndoReset: "실행 취소",
+  imageExportRemembered:
+    "내보내기 설정은 자동 저장됩니다. 수정한 제목은 이번 내보내기에만 적용됩니다.",
+  imageExportZoom: "미리보기 배율",
+  imageExportFit: "너비에 맞춤",
+  imageExportTotalSize: "합계: {size}",
+
   exportToTXT: "TXT",
   exportToHTML: "HTML",
   exportMetaUrl: "링크",
@@ -1203,6 +1356,20 @@ export const ko = {
   webdavUploadBtn: "업로드",
   webdavDownloadBtn: "다운로드",
   webdavDownloadConfirm: "다운로드하면 현재 데이터를 덮어씁니다. 계속하시겠습니까?",
+  webdavAutoBackup: "자동 백업",
+  webdavAutoBackupDesc:
+    "읽기 기록을 제외하고 정기적으로 업로드합니다. 기기마다 최근 자동 백업 7개를 보관하며, 복원은 수동으로 진행합니다.",
+  webdavAutoBackupInterval: "백업 주기",
+  webdavAutoBackupHourly: "매시간",
+  webdavAutoBackupHours: "{hours}시간마다",
+  webdavAutoBackupUserscriptHint:
+    "유저스크립트는 Ophel이 실행 중인 페이지를 하나 이상 열어 두어야 합니다. 모든 페이지를 닫으면 자동 백업이 중지됩니다.",
+  webdavBackupFailed:
+    "마지막 백업 또는 복원에 실패했습니다. 설정과 네트워크를 확인한 뒤 수동으로 다시 시도하세요.",
+  webdavBusy: "백업 또는 복원이 진행 중입니다. 나중에 다시 시도하세요.",
+  webdavCleanupFailed: "백업을 업로드했지만 이전 자동 백업을 삭제하지 못했습니다({detail}).",
+  webdavPermissionDenied:
+    "WebDAV 서버 접근 권한이 없습니다. 설정을 다시 저장하고 접근을 허용하세요.",
   webdavLastSync: "마지막 동기화: {time}",
   webdavConnectionSuccess: "연결 성공",
   webdavUploadSuccess: "업로드 성공",
@@ -1282,7 +1449,8 @@ export const ko = {
 
   // ======== Permission Request Dialog ========
   permAllUrlsTitle: "모든 사이트 액세스 필요",
-  permAllUrlsDesc: "WebDAV 동기화 및 AI 이미지 워터마크 제거에 필요합니다.",
+  permAllUrlsDesc:
+    "WebDAV 동기화, AI 이미지 워터마크 제거, 이미지/첨부파일 내보내기, Site Pack 개별 승인 생략 및 업데이트 시 자동 비활성화 방지에 사용됩니다.",
   permWebdavTitle: "네트워크 액세스 필요",
   permWebdavDesc:
     "WebDAV 동기화를 위해 서버 액세스 권한이 필요합니다. 승인 후 백업 및 복원이 가능합니다.",
@@ -1303,7 +1471,7 @@ export const ko = {
   revokeConfirmNotifications:
     "알림 권한을 취소하시겠습니까?\n\n[데스크톱 알림] 기능이 자동으로 비활성화됩니다. 다시 사용하려면 재승인이 필요합니다.",
   revokeConfirmWebdav:
-    "고급 액세스 권한을 취소하시겠습니까?\n\n[워터마크 제거] 및 [WebDAV 동기화] 기능이 자동으로 비활성화됩니다. 다시 사용하려면 재승인이 필요합니다.",
+    "고급 액세스 권한을 취소하시겠습니까?\n\n[워터마크 제거] 및 [WebDAV 동기화] 기능이 자동으로 비활성화되며, 설치된 사이트 팩은 사이트별로 다시 승인해야 할 수 있습니다.",
   warning: "경고",
   windowClosing: "창 닫는 중...",
   allow: "허용",
@@ -1374,6 +1542,8 @@ export const ko = {
   shortcutTogglePanelMode: "패널 모드 전환 (스냅/플로트)",
   shortcutToggleTheme: "테마 전환",
   shortcutOpenSettings: "설정 열기",
+  shortcutSwitchTabGroup: "패널 탭 전환",
+  shortcutExpandLevelGroup: "지정한 레벨까지 확장",
   shortcutSwitchTab1: "첫 번째 탭으로 전환",
   shortcutSwitchTab2: "두 번째 탭으로 전환",
   shortcutSwitchTab3: "세 번째 탭으로 전환",
@@ -1591,14 +1761,14 @@ export const ko = {
   exportAttachmentsLabel: "첨부 파일",
   exportPackagingLabel: "Markdown 내보내기 방식",
   exportDefaultFormatLabel: "기본 내보내기 형식",
-  exportDefaultFormatDesc:
-    "단축키와 빠른 내보내기에 사용할 기본 형식을 설정합니다 (Markdown / JSON / TXT / HTML)",
+  exportDefaultFormatDesc: "단축키와 빠른 내보내기에 사용할 기본 형식을 설정합니다",
 
   exportPackagingDesc:
     "ZIP에는 Markdown 파일과 다운로드 가능한 첨부 파일이 포함되며, 첨부 파일은 assets에 저장되고 상대 경로로 참조됩니다",
   exportPackagingMarkdown: "Markdown",
   exportPackagingZip: "ZIP",
   exportFormat: "내보내기 형식",
+  exportQuickCopy: "빠른 복사",
   exportOptions: "내보내기 옵션",
   exportPackagingZipOption: "ZIP 압축 파일로 패키징 (첨부 파일 포함)",
   exportConversationTitle: "대화 내보내기",

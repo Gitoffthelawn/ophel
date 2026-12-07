@@ -20,7 +20,9 @@ export { SITE_PACK_REGISTRATION_STATE_STORAGE_KEY } from "~core/site-pack-storag
 export const SITE_PACK_REGISTRATION_STATE_SCHEMA_VERSION = 1 as const
 export const SITE_PACK_DYNAMIC_SCRIPT_ID_PREFIX = "ophel-sitepack-"
 
-const GENERIC_ISOLATED_ENTRY_NAMES = ["main", "ui-entry"] as const
+// 通用 isolated world 入口：content script 已合并为 ui-entry 单入口，
+// SitePack 动态注册按此名单克隆模板，不再引用已删除的 main 入口
+const GENERIC_ISOLATED_ENTRY_NAMES = ["ui-entry"] as const
 const GENERIC_MAIN_ENTRY_NAMES = [
   "monitor-entry",
   "scroll-lock-main",
@@ -380,6 +382,8 @@ export const createSitePackRegistrationManager = (options: SitePackRegistrationM
   const hasOriginPermission = (origin: string): Promise<boolean> =>
     options.permissions.contains([origin])
 
+  const hasAllUrlsPermission = (): Promise<boolean> => options.permissions.contains(["<all_urls>"])
+
   const ensureOriginPatternsInternal = async (
     context: SitePackOriginPermissionRequestContext,
     requestedOrigins: readonly string[],
@@ -401,6 +405,12 @@ export const createSitePackRegistrationManager = (options: SitePackRegistrationM
       if (!(await hasOriginPermission(origin))) {
         throw new Error(`SitePack permission request did not grant ${origin}`)
       }
+    }
+
+    // 若用户在授权流程中直接授予了 <all_urls>，不再把单站点记入 managedOrigins，
+    // 避免后续停用/卸载适配包时对已被 <all_urls> 覆盖的子域名执行单站撤销。
+    if (await hasAllUrlsPermission()) {
+      return { granted: true, origins, missingOrigins: [] }
     }
 
     const nextManagedOrigins = uniqueSorted([...state.managedOrigins, ...missingOrigins])
@@ -508,6 +518,7 @@ export const createSitePackRegistrationManager = (options: SitePackRegistrationM
       await options.scripting.registerContentScripts(addScripts)
     }
 
+    const allUrlsGranted = await hasAllUrlsPermission()
     const retainedManagedOrigins: string[] = []
     for (const origin of state.managedOrigins) {
       const stillGranted = await hasOriginPermission(origin)
@@ -515,7 +526,8 @@ export const createSitePackRegistrationManager = (options: SitePackRegistrationM
         retainedManagedOrigins.push(origin)
         continue
       }
-      if (stillGranted) {
+      // 持有 <all_urls> 时不单独撤销其覆盖的子域名（Firefox 会返回 false 并触发报错）
+      if (stillGranted && !allUrlsGranted) {
         const removed = await options.permissions.remove([origin])
         if (!removed && (await hasOriginPermission(origin))) {
           throw new Error(`Failed to revoke SitePack-managed origin permission: ${origin}`)
@@ -551,14 +563,17 @@ export const createSitePackRegistrationManager = (options: SitePackRegistrationM
     }
 
     const state = await loadState()
+    const allUrlsGranted = await hasAllUrlsPermission()
     const revokedOrigins: string[] = []
-    for (const origin of state.managedOrigins) {
-      if (!(await hasOriginPermission(origin))) continue
-      const removed = await options.permissions.remove([origin])
-      if (!removed && (await hasOriginPermission(origin))) {
-        throw new Error(`Failed to revoke SitePack-managed origin permission: ${origin}`)
+    if (!allUrlsGranted) {
+      for (const origin of state.managedOrigins) {
+        if (!(await hasOriginPermission(origin))) continue
+        const removed = await options.permissions.remove([origin])
+        if (!removed && (await hasOriginPermission(origin))) {
+          throw new Error(`Failed to revoke SitePack-managed origin permission: ${origin}`)
+        }
+        revokedOrigins.push(origin)
       }
-      revokedOrigins.push(origin)
     }
 
     await options.storage.remove(SITE_PACK_REGISTRATION_STATE_STORAGE_KEY)

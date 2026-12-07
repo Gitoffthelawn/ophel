@@ -1,4 +1,5 @@
 import { DEFAULT_SHORTCUTS_SETTINGS } from "~constants/shortcuts"
+import { DEFAULT_IMAGE_EXPORT } from "~constants/image-export"
 import { isUserscriptPlatform } from "~platform/utils"
 import type {
   PageWidthConfig,
@@ -120,6 +121,7 @@ export const DEFAULT_SETTINGS: Settings = {
   },
 
   export: {
+    image: DEFAULT_IMAGE_EXPORT,
     customUserName: "",
     customModelName: "",
     exportFilenameTimestamp: false,
@@ -340,7 +342,7 @@ export const DEFAULT_SETTINGS: Settings = {
     username: "",
     password: "",
     syncMode: "manual",
-    syncInterval: 30,
+    syncInterval: 1440,
     remoteDir: "ophel",
     dataSources: ["settings", "conversations", "prompts", "claudeSessionKeys"], // 默认包括所有数据
   },

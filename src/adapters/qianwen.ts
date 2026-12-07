@@ -23,6 +23,7 @@ import {
 } from "~utils/export-assets"
 import { htmlToMarkdown, type ExportBundle, type ExportMessage } from "~utils/exporter"
 import { t } from "~utils/i18n"
+import { runAfterThemeTransition } from "~utils/theme-transition"
 
 import {
   SiteAdapter,
@@ -134,9 +135,9 @@ export class QianwenAdapter extends SiteAdapter {
     return !this.isSharePage() && CHAT_PATH_PATTERN.test(window.location.pathname)
   }
 
-  getCurrentCid(): string | null {
+  getCurrentCid(): string | undefined {
     const raw = localStorage.getItem(CID_STORAGE_KEY)
-    if (!raw) return null
+    if (!raw) return undefined
 
     try {
       const parsed = JSON.parse(raw) as unknown
@@ -151,7 +152,7 @@ export class QianwenAdapter extends SiteAdapter {
       // 回退到原始字符串
     }
 
-    return raw.trim() || null
+    return raw.trim() || undefined
   }
 
   getSessionName(): string | null {
@@ -413,10 +414,6 @@ export class QianwenAdapter extends SiteAdapter {
     return super.findSubmitButton(editor)
   }
 
-  getNewChatButtonSelectors(): string[] {
-    return [...this.config.selectors.newChatButton]
-  }
-
   // ==================== 滚动与消息 ====================
 
   getScrollContainer(): HTMLElement | null {
@@ -647,13 +644,15 @@ export class QianwenAdapter extends SiteAdapter {
       html.setAttribute("color-scheme-lock", targetMode)
       html.style.colorScheme = targetMode
 
-      window.dispatchEvent(
-        new StorageEvent("storage", {
-          key: THEME_STORAGE_KEY,
-          newValue: targetMode,
-          storageArea: localStorage,
-        }),
-      )
+      runAfterThemeTransition(() => {
+        window.dispatchEvent(
+          new StorageEvent("storage", {
+            key: THEME_STORAGE_KEY,
+            newValue: targetMode,
+            storageArea: localStorage,
+          }),
+        )
+      }, `storage:${THEME_STORAGE_KEY}`)
 
       return true
     } catch (error) {

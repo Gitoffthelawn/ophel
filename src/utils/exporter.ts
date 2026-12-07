@@ -9,6 +9,7 @@ import { platform } from "~platform"
 import type { ExportStyle } from "~types/settings"
 import { getCurrentLang, getCurrentLocale, t } from "~utils/i18n"
 import { createMarkdownIt } from "~utils/markdown"
+import { normalizeMarkdownHeadings } from "~utils/markdown-headings"
 import { showToast } from "~utils/toast"
 
 // 使用 String.fromCodePoint 在运行时生成 emoji
@@ -54,7 +55,7 @@ export interface ExportMetadata {
   style?: ExportStyle
 }
 
-export type ExportFormat = "markdown" | "json" | "txt" | "html" | "clipboard"
+export type ExportFormat = "markdown" | "json" | "txt" | "html" | "image" | "clipboard"
 
 export interface ZipFileInput {
   path: string
@@ -747,45 +748,49 @@ export function formatToMarkdown(metadata: ExportMetadata, messages: ExportMessa
   // clean 样式不输出装饰 emoji，面向专业场景
   const isClean = metadata.style === "clean"
   const exportEmoji = isClean ? "" : `${EMOJI_EXPORT} `
+  const toSingleLine = (value: string): string => value.replace(/\r?\n/g, " ").trim()
+  const safeTitle = toSingleLine(metadata.title)
 
-  // 元数据头（头部结构分隔线固定为 ---，自定义分割线只作用于消息之间）
-  lines.push(`# ${metadata.title}`)
+  // 元数据头：保留一级会话标题，元信息使用引用块避免占用 ## 标题层级污染目录；
+  // 头部结构分隔线固定为 ---，自定义分割线只作用于消息之间
+  lines.push(`# ${safeTitle}`)
+  lines.push("")
+  lines.push(`> **${exportEmoji}${t("exportMetaTitle")}**`)
+  lines.push(">")
+  lines.push(`> - **${t("exportMetaConvTitle")}**: ${safeTitle}`)
+  lines.push(`> - **${t("exportMetaTime")}**: ${toSingleLine(metadata.exportTime)}`)
+  lines.push(`> - **${t("exportMetaSource")}**: ${toSingleLine(metadata.source)}`)
+  lines.push(`> - **${t("exportMetaUrl")}**: ${toSingleLine(metadata.url)}`)
   lines.push("")
   lines.push("---")
   lines.push("")
-  lines.push(`## ${exportEmoji}${t("exportMetaTitle")}`)
-  lines.push(`- **${t("exportMetaConvTitle")}**: ${metadata.title}`)
-  lines.push(`- **${t("exportMetaTime")}**: ${metadata.exportTime}`)
-  lines.push(`- **${t("exportMetaSource")}**: ${metadata.source}`)
-  lines.push(`- **${t("exportMetaUrl")}**: ${metadata.url}`)
-  lines.push("")
-  lines.push("---")
-  lines.push("")
 
-  // 对话内容
+  // 对话内容：每轮角色使用一级标题，正文仅在含 H1 时顺延降级（H1~H5 -> H2~H6，H6 -> 加粗）
   let turnNumber = 0
   normalizedMessages.forEach((msg) => {
+    const normalizedContent = normalizeMarkdownHeadings(msg.content)
+
     if (msg.role === "user") {
       turnNumber += 1
-      const userLabel = metadata.customUserName || t("exportUserLabel")
+      const userLabel = toSingleLine(metadata.customUserName || t("exportUserLabel"))
       const titlePrefix = metadata.showIndex ? `${turnNumber}. ` : ""
       const userEmoji = isClean ? "" : `${EMOJI_USER} `
-      lines.push(`## ${titlePrefix}${userEmoji}${userLabel}`)
+      lines.push(`# ${titlePrefix}${userEmoji}${userLabel}`)
       lines.push("")
-      lines.push(msg.content)
+      lines.push(normalizedContent)
       lines.push("")
       if (divider) {
         lines.push(divider)
         lines.push("")
       }
     } else {
-      const modelLabel = metadata.customModelName || metadata.source
+      const modelLabel = toSingleLine(metadata.customModelName || metadata.source)
       // 开场 assistant（尚未出现 user 轮次）不编号，避免与首轮 1 重复
       const titlePrefix = metadata.showIndex && turnNumber > 0 ? `${turnNumber}. ` : ""
       const assistantEmoji = isClean ? "" : `${EMOJI_ASSISTANT} `
-      lines.push(`## ${titlePrefix}${assistantEmoji}${modelLabel}`)
+      lines.push(`# ${titlePrefix}${assistantEmoji}${modelLabel}`)
       lines.push("")
-      lines.push(msg.content)
+      lines.push(normalizedContent)
       lines.push("")
       if (divider) {
         lines.push(divider)
@@ -1014,7 +1019,7 @@ function renderExportMarkdown(content: string): string {
   return html
 }
 
-const EXPORT_HTML_CSS = `
+export const getExportHtmlCss = (): string => `
 :root {
   --gh-bg: #f7f6f4;
   --gh-surface: #ffffff;
@@ -1358,6 +1363,8 @@ math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", "Times
 }
 `
 
+export const EXPORT_HTML_CSS = /*#__PURE__*/ getExportHtmlCss()
+
 function getExportHtmlJs(): string {
   const themeLabels = JSON.stringify({
     auto: t("themeAuto"),
@@ -1510,7 +1517,7 @@ export function formatToHTML(metadata: ExportMetadata, messages: ExportMessage[]
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
-<style>${EXPORT_HTML_CSS}</style>
+<style>${getExportHtmlCss()}</style>
 <script>${getExportHtmlJs()}</script>
 </head>
 <body>
@@ -1922,7 +1929,7 @@ function withFetchTimeout<T>(promise: Promise<T>, timeoutMs: number, label: stri
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
 }
 
-async function resolveAssetData(
+export async function resolveAssetData(
   asset: ExportAsset,
 ): Promise<string | Blob | ArrayBuffer | Uint8Array> {
   if (asset.content !== undefined) {

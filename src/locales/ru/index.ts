@@ -19,6 +19,26 @@ export const ru = {
     "Нажимая кнопку выше, вы подтверждаете, что прочитали, поняли и принимаете изложенное выше.",
   disclaimerContribute: "Участвовать",
 
+  // Тур по панели при первом запуске
+  onboardingTourAriaLabel: "Тур по панели",
+  onboardingTourStepOf: "Шаг {current} из {total}",
+  onboardingTourOutlineTitle: "Содержание",
+  onboardingTourOutlineDesc:
+    "Разбирает структуру диалога в реальном времени. Клик по пункту — переход, есть поиск и закладки.",
+  onboardingTourConversationsTitle: "Чаты",
+  onboardingTourConversationsDesc:
+    "Чаты с сайта автоматически попадают сюда. Раскладывайте их по папкам и тегам, находите в любой момент.",
+  onboardingTourPromptsTitle: "Промпты",
+  onboardingTourPromptsDesc:
+    "Сохраняйте частые промпты как шаблоны и вставляйте в один клик — с переменными и отправкой очередью.",
+  onboardingTourSettingsTitle: "Настройки",
+  onboardingTourSettingsDesc:
+    "Темы, горячие клавиши, резервные копии и адаптация сайтов — за этой шестерёнкой.",
+  onboardingTourSkip: "Пропустить",
+  onboardingTourPrev: "Назад",
+  onboardingTourNext: "Далее",
+  onboardingTourDone: "Начать",
+
   tabPrompts: "Промпты",
   tabSettings: "Настройки",
 
@@ -106,6 +126,15 @@ export const ru = {
   sitePacksPermissionDenied:
     "Доступ к сайтам для «{name}» не предоставлен, поэтому пакет остаётся отключённым.",
   sitePacksPermissionReviewTitle: "Повторно разрешить восстановленные пакеты",
+  sitePacksPermissionAllUrlsHint:
+    "Устанавливайте пакеты сайтов без запросов для каждого сайта и предотвратите автоотключение расширения браузером при добавлении новых сайтов в обновлениях.",
+  sitePacksPermissionAllowAll: "Разрешить доступ ко всем сайтам",
+  sitePacksPermissionAllUrlsCancelled:
+    "Доступ ко всем сайтам не предоставлен. Вы по-прежнему можете нажать ОК выше только для этого сайта.",
+  sitePacksAllUrlsBannerDesc:
+    "Устанавливайте пакеты сайтов и свои домены без запросов для каждого сайта, а также избегайте автоотключения расширения при обновлениях с новыми сайтами.",
+  sitePacksEnableAdvancedAccess: "Включить сейчас",
+  sitePacksAuthorizeAllAction: "Включить расширенный доступ (Для всех)",
   sitePacksInvalidFile: "Этот JSON-файл не является допустимым SitePack.",
   sitePacksValidationErrorsTitle: "Сведения о проверке",
   sitePacksStoredIssuesTitle: "Проблемы сохранённых пакетов",
@@ -154,7 +183,7 @@ export const ru = {
 
   pageContentPageDesc: "Настройка макета страницы и отображения контента",
   backupPageDesc: "Управление резервным копированием, облачной синхронизацией и разрешениями",
-  aboutPageDesc: "Преимущества ИИ под рукой.",
+  aboutPageDesc: "Каждый промпт прокладывает путь",
   tsPlasmoDesc: "Фреймворк для браузерных расширений",
   tsReactDesc: "Библиотека интерфейса",
   tsTypescriptDesc: "Типизированный JavaScript",
@@ -192,9 +221,10 @@ export const ru = {
     "Изменить или отозвать доступ можно в разделе «Веб-сайты → Ophel Atlas». Затем вернитесь в Ophel и нажмите «Обновить статус».",
   safariWebsiteAccessScopeHint:
     "Здесь проверяется только доступ ко всем сайтам. Сайты, разрешённые отдельно, остаются доступны даже без общего разрешения.",
+  permissionStronglyRecommended: "Настоятельно рекомендуется",
   permissionWebdavAccess: "Доступ к расширенным функциям",
   permissionWebdavAccessDesc:
-    "Разрешить Ophel доступ к ресурсам разных сайтов для синхронизации WebDAV, удаления водяных знаков с изображений ИИ, экспорта изображений и вложений из диалогов, а также запуска Site Pack без запросов для каждого сайта.",
+    "Разрешить Ophel доступ к ресурсам разных сайтов для синхронизации WebDAV, удаления водяных знаков, экспорта изображений и вложений, запуска Site Pack без запросов для каждого сайта и защиты от автоотключения при обновлениях с новыми сайтами.",
 
   // Required permissions
   permissionStorage: "Хранилище",
@@ -470,6 +500,7 @@ export const ru = {
     "Если включено, двойной клик сразу отправляет промпт. Промпты с переменными отправляются после подтверждения.",
   promptSent: "Промпт отправлен",
   promptSendFailed: "Не удалось отправить, промпт сохранен в поле ввода",
+  promptClearFailed: "Не удалось очистить поле ввода. Очистите его вручную.",
   promptQueued: "В очередь добавлено: {count}",
   promptAddToQueue: "Добавить в очередь",
   promptSplitLinesToQueue: "Разделить строки и добавить в очередь",
@@ -779,6 +810,7 @@ export const ru = {
     "Настраивает ширину страницы чата в реальном времени. Когда включён умный обход, страница уступает место открытой панели, поэтому фактическая ширина может быть немного меньше.",
   panelAvoidanceTitle: "Умный обход",
   betaBadge: "Beta",
+  settingsAdvancedToggle: "Расширенные параметры",
   panelAvoidanceDesc:
     "Автоматически подстраивает область контента текущего сайта, пока панель открыта; отключается на узких экранах.",
   widthValue: "Ширина",
@@ -992,6 +1024,16 @@ export const ru = {
   conversationsSync: "Синхро",
   conversationsSyncTooltip: "Импорт новых чатов с этого сайта",
   conversationsSyncing: "Процесс...",
+  conversationsInitialSyncTitle: "Первая синхронизация истории",
+  conversationsSyncProgress: "Прочитано диалогов: {count}",
+  conversationsSyncSaving: "Сохранение диалогов…",
+  conversationsSyncStop: "Остановить",
+  conversationsSyncStopping: "Остановка…",
+  conversationsInitialSyncComplete: "Первая синхронизация завершена. Прочитано диалогов: {count}",
+  conversationsSyncPartial:
+    "Сохранено диалогов: {count}. Синхронизация не завершена; запустите её снова.",
+  conversationsSyncCancelled: "Синхронизация остановлена. Сохранено диалогов: {count}.",
+  conversationsSyncFailed: "Ошибка синхронизации. Сохранено диалогов: {count}; повторите попытку.",
   conversationsSynced: "Готово",
   conversationsAddFolder: "Папка",
   conversationsOpenInNewTab: "Открыть в новой вкладке",
@@ -1008,10 +1050,10 @@ export const ru = {
   conversationsIcon: "Значок",
   conversationsFolderName: "Имя",
   conversationsFolderNamePlaceholder: "Введите имя...",
-  conversationsSyncEmpty: "Ничего не найдено",
+
   conversationsSyncNoChange: "«{folder}» обновлена",
   conversationsSyncUpdated: "Обновлено чатов: {updated}",
-  conversationsSyncRemoved: "Удалено локальных записей: {removed}",
+
   conversationsSyncNoSidebarItems:
     "В боковой панели не найдено разговоров. Откройте боковую панель и повторите попытку.",
   conversationsSyncResult: "Синхронизировано {added} чатов в «{folder}»",
@@ -1031,8 +1073,7 @@ export const ru = {
   conversationsMoveTo: "Переместить разговор",
   conversationsSetTag: "Установить тег",
   conversationsMoved: "Ушло в: ",
-  conversationsSyncDeleteTitle: "Синхро удаления",
-  conversationsSyncDeleteMsg: "Удалено {count} чатов в облаке. Удалить и здесь?",
+
   deleteConvRemoteError: "Удалено из панели, но удаление в облаке не удалось",
   conversationsDeleted: "Убрано",
   // Conversation Settings
@@ -1041,6 +1082,31 @@ export const ru = {
   conversationsSyncUnpinDesc: "При синхронизации откреплять здесь то, что откреплено на сайте",
   folderRainbowLabel: "Радужные папки",
   folderRainbowDesc: "Случайные цвета папок",
+  conversationsMissingNotice:
+    "При последней синхронизации не найдено чатов: {count}. Локальные записи сохранены.",
+  conversationsMissingCompact: "Не найдено при последней синхронизации: {count}",
+  conversationsMissingReview: "Проверить",
+  conversationsMissingTitle: "Проверка ненайденных чатов",
+  conversationsMissingDescription:
+    "Чат не найден — это не значит, что он удалён. Он может быть в проекте, архиве или ещё не загружен.",
+  conversationsMissingSearch: "Поиск по заголовкам, папкам и меткам",
+  conversationsMissingSelectResults: "Все результаты",
+  conversationsMissingSelection: "Выбрано: {selected} / всего: {total}",
+  conversationsMissingInvertSelection: "Инвертировать выбор",
+  conversationsMissingResolved: "Эти записи найдены снова или удалены. Очищать нечего.",
+  conversationsMissingOpen: "Открыть исходный чат в новой вкладке",
+  conversationsMissingLocalOnly:
+    "Удаляются только записи Ophel, а не чаты сайта. Отменить действие можно до закрытия уведомления с обратным отсчётом.",
+  conversationsMissingKeep: "Не сейчас",
+  conversationsMissingRemove: "Удалить только записи Ophel ({count})",
+  conversationsMissingChanged: "Список изменился. Записи сохранены; проверьте снова.",
+  conversationsCleanupDone: "Удалено записей Ophel: {count}",
+  conversationsCleanupUndoHint:
+    "Закроется через {seconds} секунд. Наведение указателя или фокус приостанавливает отсчёт.",
+  conversationsCleanupUndo: "Отменить",
+  conversationsCleanupRestored: "Записи, исходные папки и метки восстановлены",
+  conversationsSyncNoData:
+    "Не удалось прочитать чаты. Локальные записи сохранены. Повторите попытку позже.",
   conversationsSyncDeleteLabel: "Удалять и на сайте",
   conversationsSyncDeleteDesc:
     "При удалении диалога в Ophel исходный диалог на сайте тоже удаляется. Это нельзя отменить.",
@@ -1079,6 +1145,99 @@ export const ru = {
   exportMetaTime: "Время",
   exportMetaSource: "Источник",
   exportNotSupported: "Не работает здесь",
+  // Image export
+  exportToImage: "Изображение для публикации",
+  imageExportTitle: "Экспорт в изображение",
+  imageExportPreview: "Предпросмотр изображения",
+  imageExportLayout: "Способ вывода",
+  imageExportSingle: "Одно длинное изображение",
+  imageExportSplit: "Автоматически разделить",
+  imageExportSingleLimit:
+    "Длинное изображение превышает безопасный размер при этом разрешении. Выберите стандартное разрешение или разделите его.",
+  imageExportSingleLimitNoScale:
+    "Длинное изображение превышает безопасный размер одного изображения. Используйте автоматическое разделение.",
+  imageExportUseStandard: "Стандартное разрешение",
+  imageExportUseSplit: "Разделить автоматически",
+  imageExportFormat: "Формат изображения",
+  imageExportTheme: "Тема изображения",
+  imageExportQuality: "Разрешение",
+  imageExportStandard: "Стандартное · 1×",
+  imageExportHigh: "Высокое · 2×",
+  imageExportIncludeQuestions: "Включить вопросы",
+  imageExportBranding: "Подпись бренда",
+  imageExportBrandingHint: "Показывать логотип и подпись на каждом изображении.",
+  imageExportPoweredBy: "Powered by Ophel Atlas",
+  imageExportPreparing: "Подготовка макета, изображений и диаграмм…",
+  imageExportApplying: "Применение формата и водяного знака…",
+  imageExportProgress: "Создание изображений {current} / {total}…",
+  imageExportReadySingle: "Готово 1 изображение.",
+  imageExportReady: "Изображений готово: {count}.",
+  imageExportPage: "Изображение {index} / {total} · {width} × {height}",
+  imageExportOpenPreview: "Открыть полное изображение",
+  imageExportDownload: "Скачать изображение",
+  imageExportDownloadAll: "Скачать всё (ZIP)",
+  imageExportCopy: "Копировать изображение",
+  imageExportCopied: "Скопировано",
+  imageExportCopyHint:
+    "Можно скопировать только один PNG. Несколько изображений можно скачать в ZIP.",
+  imageExportCopyPngOnlyHint:
+    "Копировать можно только PNG. Переключитесь на PNG или скачайте изображение.",
+  imageExportCopyUnavailable:
+    "Этот браузер не поддерживает копирование изображений. Скачайте их для публикации.",
+  imageExportCopying: "Копирование изображения…",
+  imageExportCopyFailed: "Не удалось скопировать изображение. Повторите попытку или скачайте его.",
+  imageExportImageFailed:
+    "Не удалось загрузить изображение. Проверьте доступ к вложению и повторите попытку.",
+  imageExportDiagramFailed:
+    "Не удалось отобразить диаграмму Mermaid. Проверьте синтаксис и повторите попытку.",
+  imageExportRenderFailed: "Не удалось создать изображения. Повторите попытку.",
+  imageExportLimit: "Содержимое превышает лимит изображений. Выберите меньше фрагментов.",
+  imageExportContentChanged:
+    "Фрагменты беседы изменились. Закройте окно и выберите содержимое заново.",
+  imageExportEmpty: "Нет содержимого для экспорта. Включите вопросы или выберите другие фрагменты.",
+  imageExportRetry: "Создать заново",
+
+  imageExportFollowTheme: "Следовать теме",
+  imageExportContent: "Содержимое",
+  imageExportEditTitle: "Заголовок изображения",
+  imageExportShowTitle: "Показывать заголовок",
+  imageExportShowSource: "Показывать источник",
+  imageExportShowTime: "Показывать время экспорта",
+  imageExportTypography: "Макет и оформление",
+  imageExportWidth: "Ширина изображения",
+  imageExportNarrow: "Узкая",
+  imageExportWide: "Широкая",
+  imageExportFontSize: "Размер основного текста",
+  imageExportSmall: "Маленький",
+  imageExportMedium: "Стандартный",
+  imageExportLarge: "Большой",
+  imageExportAppearance: "Оформление",
+  imageExportPaper: "Бумага",
+  imageExportCard: "Карточка",
+  imageExportShadow: "Тень",
+  imageExportWatermark: "Водяной знак",
+  imageExportWatermarkText: "Текст водяного знака",
+  imageExportWatermarkPlaceholder: "Введите текст водяного знака",
+  imageExportWatermarkMode: "Расположение водяного знака",
+  imageExportWatermarkFooter: "Подпись внизу",
+  imageExportWatermarkTile: "Повторять по всему изображению",
+  imageExportWatermarkColor: "Цвет текста",
+  imageExportWatermarkAutoColor: "Автоматический цвет текста",
+  imageExportWatermarkOpacity: "Непрозрачность",
+  imageExportWatermarkSize: "Размер шрифта",
+  imageExportWatermarkAdvanced: "Дополнительные настройки водяного знака",
+  imageExportWatermarkRotation: "Поворот",
+  imageExportWatermarkGapX: "Горизонтальный интервал",
+  imageExportWatermarkGapY: "Вертикальный интервал",
+  imageExportWatermarkStagger: "Шахматное расположение",
+  imageExportReset: "Сбросить настройки",
+  imageExportUndoReset: "Отменить",
+  imageExportRemembered:
+    "Параметры экспорта сохраняются автоматически. Изменённый заголовок применяется только к этому экспорту.",
+  imageExportZoom: "Масштаб просмотра",
+  imageExportFit: "По ширине",
+  imageExportTotalSize: "Всего: {size}",
+
   exportToTXT: "TXT",
   exportToHTML: "HTML",
   exportMetaUrl: "Ссылка",
@@ -1209,6 +1368,21 @@ export const ru = {
   webdavUploadBtn: "Залить",
   webdavDownloadBtn: "Скачать",
   webdavDownloadConfirm: "Скачивание сотрет текущие данные. Ок?",
+  webdavAutoBackup: "Автоматическое резервное копирование",
+  webdavAutoBackupDesc:
+    "Загружать копии по расписанию без истории чтения. Хранить последние 7 автоматических копий для каждого устройства; восстановление вручную.",
+  webdavAutoBackupInterval: "Интервал копирования",
+  webdavAutoBackupHourly: "Каждый час",
+  webdavAutoBackupHours: "Каждые {hours} ч",
+  webdavAutoBackupUserscriptHint:
+    "Для пользовательского скрипта нужна хотя бы одна открытая страница с Ophel. После закрытия всех таких страниц автоматическое копирование останавливается.",
+  webdavBackupFailed:
+    "Последнее копирование или восстановление не удалось. Проверьте настройки и сеть и повторите попытку вручную.",
+  webdavBusy: "Выполняется копирование или восстановление. Повторите попытку позже.",
+  webdavCleanupFailed:
+    "Копия загружена, но удалить старые автоматические копии не удалось ({detail}).",
+  webdavPermissionDenied:
+    "Нет разрешения на доступ к серверу WebDAV. Сохраните настройки заново и разрешите доступ.",
   webdavLastSync: "Последняя синхронизация: {time}",
   webdavConnectionSuccess: "ОК",
   webdavUploadSuccess: "Залито",
@@ -1288,7 +1462,8 @@ export const ru = {
 
   // ======== Permission Request Dialog ========
   permAllUrlsTitle: "Доступ ко всему",
-  permAllUrlsDesc: "Нужно для WebDAV и чистки водяных знаков.",
+  permAllUrlsDesc:
+    "Нужно для синхронизации WebDAV, удаления водяных знаков, экспорта изображений/вложений, запуска Site Pack без запросов для каждого сайта и защиты от автоотключения при обновлениях.",
   permWebdavTitle: "Сеть",
   permWebdavDesc: "WebDAV требует связи с сервером. Бэкапы заработают после ОК.",
   permTabsTitle: "Вкладки",
@@ -1305,7 +1480,8 @@ export const ru = {
   permissionDenied: "Нет",
   revokeConfirmDefault: "Убрать доступ? Часть функций отвалится.",
   revokeConfirmNotifications: "Без уведомлений? Отключит [Уведомления].",
-  revokeConfirmWebdav: "Убрать полный доступ? Перестанет работать [Знаки] и [WebDAV].",
+  revokeConfirmWebdav:
+    "Убрать расширенный доступ? [Водяные знаки] и [WebDAV] отключатся, а установленным Site Pack может потребоваться повторное разрешение для каждого сайта.",
   warning: "Внимание",
   windowClosing: "Закрываем...",
   allow: "ОК",
@@ -1375,6 +1551,8 @@ export const ru = {
   shortcutTogglePanelMode: "Переключить режим панели (Прилипание/Свободное)",
   shortcutToggleTheme: "Смена темы",
   shortcutOpenSettings: "В настройки",
+  shortcutSwitchTabGroup: "Переключение вкладок панели",
+  shortcutExpandLevelGroup: "Развернуть до указанного уровня",
   shortcutSwitchTab1: "Таб 1",
   shortcutSwitchTab2: "Таб 2",
   shortcutSwitchTab3: "Таб 3",
@@ -1768,14 +1946,14 @@ export const ru = {
   exportAttachmentsLabel: "Вложения",
   exportPackagingLabel: "Способ экспорта Markdown",
   exportDefaultFormatLabel: "Формат экспорта по умолчанию",
-  exportDefaultFormatDesc:
-    "Задает формат по умолчанию для сочетания клавиш и быстрого экспорта (Markdown / JSON / TXT / HTML)",
+  exportDefaultFormatDesc: "Задает формат по умолчанию для сочетания клавиш и быстрого экспорта",
 
   exportPackagingDesc:
     "ZIP включает файл Markdown и загружаемые вложения, сохраняет вложения в assets и ссылается на них относительными путями.",
   exportPackagingMarkdown: "Markdown",
   exportPackagingZip: "ZIP",
   exportFormat: "Формат экспорта",
+  exportQuickCopy: "Быстрое копирование",
   exportOptions: "Параметры экспорта",
   exportPackagingZipOption: "Упаковать в ZIP-архив (с вложениями)",
   exportConversationTitle: "Экспорт диалога",

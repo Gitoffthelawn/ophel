@@ -62,6 +62,16 @@ export const platform: Platform = {
   type: "userscript",
 
   storage: userscriptStorage,
+  webdav: {
+    async request(...args) {
+      const { userscriptWebDAVRequest } = await import("./webdav")
+      return userscriptWebDAVRequest(...args)
+    },
+    async runAction(...args) {
+      const { userscriptWebDAV } = await import("./webdav")
+      return userscriptWebDAV.runAction(...args)
+    },
+  },
 
   math: {
     renderKatexToString,
@@ -204,11 +214,14 @@ export const platform: Platform = {
       permissions: false,
       browserManagedHostPermissions: false,
       tabs: false,
+      popupWindows: false,
       declarativeNetRequest: false,
       commands: false,
       watermarkRemoval: true,
       notifications: true,
       windowFocus: true,
+      // 油猴脚本管理器不提供卸载回调，无法跳转问卷页
+      uninstallSurvey: false,
     }
     return capabilities[cap]
   },

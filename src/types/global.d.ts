@@ -35,6 +35,8 @@ declare global {
     }
     /** Gemini 水印主世界 fetch 劫持初始化标记 */
     __ophelGeminiWatermarkMainInitialized?: boolean
+    /** AI Studio 水印拦截主世界脚本初始化标记 */
+    __ophelAistudioWatermarkMainInitialized?: boolean
     /** 油猴脚本主世界 window 代理（仅 userscript 环境存在） */
     unsafeWindow?: Window & typeof globalThis
     /** Gemini Canvas 主世界桥接初始化标记 */
@@ -77,10 +79,17 @@ declare global {
     __ophelCopyFullOutline?: () => Promise<void>
     /** 待处理的对话定位请求 */
     __ophelPendingLocateConversation?: boolean
-    /** Tooltip：window.focus 监听器是否已注册（防 HMR 重复注册） */
-    __ophelTooltipWindowFocusListenerRegistered__?: boolean
-    /** Tooltip：当前是否处于"标签/窗口切回焦点恢复"抑制期 */
-    __ophelTooltipSuppressFocusFromWindowRestoration__?: boolean
+    /** Tooltip：跨 bundle（含油猴 adapters-vendor 与主包）共享运行时协调状态 */
+    __ophelTooltipRuntime__?: {
+      lastTooltipHiddenAt: number
+      userCancelSeq: number
+      suppressFocusFromEscape: boolean
+      suppressFocusFromWindowRestoration: boolean
+      escapeFocusTimerId: ReturnType<typeof setTimeout> | null
+      escapeFocusRafId: number | null
+      activeTooltipDismiss: (() => void) | null
+      cleanupGlobalListeners: (() => void) | null
+    }
   }
 }
 

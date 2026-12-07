@@ -24,7 +24,6 @@ interface ChatGPTSiteSelectors extends SitePackSelectors {
   chatContent: string[]
   userQuery: string
   assistantResponse: string
-  newChatButton: string[]
   stopButton: string[]
   scrollContainer: string[]
   sidebarScrollContainer: string
@@ -83,7 +82,7 @@ export interface ChatGPTSiteConfig extends BuiltinSiteConfig {
   networkMonitor: NetworkMonitorConfig
   modelSwitcher: Omit<ModelSwitcherConfig, "targetModelKeyword">
   export: ExportConfig
-  widthSelectors: Omit<WidthSelectorConfig, "transformValue">[]
+  widthSelectors: WidthSelectorConfig[]
   zenMode: ZenModeConfig
   cleanMode: ZenModeConfig
   mermaidSupport: NonNullable<BuiltinSiteConfig["mermaidSupport"]>
@@ -93,7 +92,7 @@ export interface ChatGPTSiteConfig extends BuiltinSiteConfig {
 }
 
 /** 内置修复修改默认配置时必须递增，使旧缓存 patch 自动失效。 */
-export const CHATGPT_CONFIG_VERSION = 9
+export const CHATGPT_CONFIG_VERSION = 11
 
 export const CHATGPT_NEW_UX_SCOPE =
   'main[data-app-shell-main-surface]:has([data-app-action-timeline-scroll], [data-thread-user-message-navigation-content="true"])'
@@ -136,6 +135,18 @@ export const CHATGPT_NEW_UX_WIDTH_SELECTORS: Omit<WidthSelectorConfig, "transfor
   },
 ]
 
+// ChatGPT DIL 表格用继承的 --thread-content-max-width 计算表格宽度（min(100cqw, var(...))）。
+// 宽度规则把容器上的该变量改成 100% 后会把表格拉满 container query 容器（issue #1037）。
+// 这里把表格组件上的变量钉回目标内容列宽：px 目标（面板避让）原样使用；
+// % 目标（页面宽度）换算成 cqw，等价于内容列相对 container 的百分比，避免百分比
+// 在表格包含块上形成循环依赖。
+export const CHATGPT_DIL_TABLE_WIDTH_SELECTOR: WidthSelectorConfig = {
+  selector: `${CHATGPT_PAGE_WIDTH_SCOPE} [data-d-component="table"][data-d-column-sizing="auto"]`,
+  property: "--thread-content-max-width",
+  transformValue: (value) => value.replace(/%$/, "cqw"),
+  noCenter: true,
+}
+
 const createChatGPTConfig = (): ChatGPTSiteConfig => {
   // 消息单元选择器：
   // [LEGACY-CHATGPT-V1] / [CHATGPT-APP-SHELL]: [data-message-author-role="user|assistant"]，待全量后清理
@@ -153,6 +164,8 @@ const createChatGPTConfig = (): ChatGPTSiteConfig => {
   const conversationItem = [
     'a[data-sidebar-item="true"][href^="/c/"]',
     'a[data-sidebar-item="true"][href*="chatgpt.com/c/"]',
+    'a[data-sidebar-item="true"][href^="/g/"][href*="/c/"]',
+    'a[data-sidebar-item="true"][href*="chatgpt.com/g/"][href*="/c/"]',
     "div[data-sidebar-chatgpt-conversation-key]",
     "div[data-pinned-content-tab-drop-key]",
   ].join(", ")
@@ -229,17 +242,6 @@ const createChatGPTConfig = (): ChatGPTSiteConfig => {
       chatContent: [assistantMessage, userMessage, ".markdown"],
       userQuery: userMessage,
       assistantResponse: assistantMessage,
-      newChatButton: [
-        // [LEGACY-CHATGPT-V1]: 旧版新建聊天按钮
-        '[data-testid="create-new-chat-button"]',
-        'a[href="/"]',
-        'button[aria-label="New chat"]',
-        'button[aria-label="新对话"]',
-        // [CHATGPT-APP-SHELL]: 新版侧边栏新建聊天按钮
-        'button.sidebar-item[aria-label*="新聊天"]',
-        'button.sidebar-item[aria-label*="New chat" i]',
-        "button.sidebar-item:has(.text-fade-truncate)",
-      ],
       stopButton: [...stopButton],
       scrollContainer: [
         // [LEGACY-CHATGPT-V1]: 旧版滚动容器
@@ -268,7 +270,6 @@ const createChatGPTConfig = (): ChatGPTSiteConfig => {
       // [CHATGPT-APP-SHELL]: [data-app-action-sidebar-thread-selected="true"], [aria-current="page"]
       activeMatch:
         '[data-active], [data-app-action-sidebar-thread-selected="true"], [aria-current="page"]',
-      navigationStrategy: "click-item",
       shadow: false,
     },
     generating: { existsSelectors: [...stopButton] },
@@ -340,6 +341,7 @@ const createChatGPTConfig = (): ChatGPTSiteConfig => {
         extraCss: "max-width: calc(100vw - 32px) !important; min-width: 0 !important;",
       },
       ...CHATGPT_NEW_UX_WIDTH_SELECTORS,
+      CHATGPT_DIL_TABLE_WIDTH_SELECTOR,
     ],
     zenMode: {
       hide: [

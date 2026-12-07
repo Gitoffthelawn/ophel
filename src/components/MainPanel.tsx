@@ -180,7 +180,7 @@ export const MainPanel: React.FC<MainPanelProps> = ({
   const currentSettings = settings || DEFAULT_SETTINGS
   const tabOrder = currentSettings.features?.order || DEFAULT_SETTINGS.features.order
   const siteId = adapter?.getSiteId() || "_default"
-  const siteInstanceKey = adapter?.getSiteInstanceKey() || "_default"
+  const siteSettingsKey = adapter?.getSiteSettingsKey() || "_default"
   const featureCapabilitiesSignature = getFeatureCapabilitiesSignature(
     adapter?.getFeatureCapabilities() ?? [],
   )
@@ -225,7 +225,7 @@ export const MainPanel: React.FC<MainPanelProps> = ({
     },
     [defaultPromptPlatformFilter, siteId],
   )
-  const siteTheme = getSiteTheme(currentSettings, siteInstanceKey)
+  const siteTheme = getSiteTheme(currentSettings, siteSettingsKey)
   const resolvedThemeMode = themeMode || (siteTheme.mode === "dark" ? "dark" : "light")
   const currentThemeStyleId =
     resolvedThemeMode === "light"
@@ -971,6 +971,7 @@ export const MainPanel: React.FC<MainPanelProps> = ({
       return
     }
     await withAnchorOp(async (signal) => {
+      const scrollInfo = await getScrollInfo(adapter || null)
       // 遮罩延迟显示
       const OVERLAY_DELAY_MS = 1600
       abortLoadingRef.current = false
@@ -1008,7 +1009,7 @@ export const MainPanel: React.FC<MainPanelProps> = ({
           },
         })
         // 已在顶部时不覆盖锚点，避免重复点击丢失原位置
-        if (result.previousScrollTop >= 4) anchorStore.set(result.previousScrollTop)
+        if (!scrollInfo.atTop) anchorStore.set(scrollInfo.scrollTop)
 
         // 清理遮罩
         if (overlayTimer) {
@@ -1043,11 +1044,11 @@ export const MainPanel: React.FC<MainPanelProps> = ({
       return
     }
     await withAnchorOp(async () => {
-      const { previousScrollTop, container } = await smartScrollToBottom(adapter || null)
+      const scrollInfo = await getScrollInfo(adapter || null)
+      await smartScrollToBottom(adapter || null)
       // 已在底部时不覆盖锚点，避免重复点击丢失原位置
-      const maxScroll = container.scrollHeight - container.clientHeight
-      if (container.clientHeight <= 0 || maxScroll - previousScrollTop >= 4) {
-        anchorStore.set(previousScrollTop)
+      if (!scrollInfo.atBottom) {
+        anchorStore.set(scrollInfo.scrollTop)
       }
     })
   }, [adapter, isSourceNavigation, navigateSource])
@@ -1260,6 +1261,12 @@ export const MainPanel: React.FC<MainPanelProps> = ({
   const isHoverWidthPreviewActive =
     isHoverWidthActive && !isPanelResizing && panelWidth > basePanelWidth
   const panelAnchorSide = resizeHandleSide === "left" ? "right" : "left"
+
+  // 面板在 Shadow DOM 内挂载/卸载时不会冒泡到主文档 body observer，
+  // 在 React commit 完成后主动通知 LayoutManager 重新绑定 panel 观察器并重算避让。
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("ophel:panelAvoidanceSync"))
+  }, [isOpen, isDrawer])
 
   if (!isOpen) return null
 
@@ -1677,6 +1684,7 @@ export const MainPanel: React.FC<MainPanelProps> = ({
                 conversationManager={conversationManager}
                 onJumpBefore={saveAnchor}
                 onJumped={onNavigate}
+                isPanelVisible={isDrawer || !edgeSnapState || isEdgePeeking || isLauncherPeeking}
                 showUserQueryToggle={canShowOutlineUserQueries}
                 allowBookmarks={adapter?.supportsOutlineBookmarks() ?? true}
                 allowConversationExport={
@@ -1693,7 +1701,8 @@ export const MainPanel: React.FC<MainPanelProps> = ({
           <Tooltip
             content={t("scrollTop")}
             placement="top"
-            triggerStyle={{ flex: 1, maxWidth: "120px" }}>
+            showOnlyWhenTruncated
+            triggerStyle={{ flex: 1, maxWidth: "120px", minWidth: 0 }}>
             <button
               type="button"
               className="gh-interactive scroll-nav-btn gh-panel-footer-action"
@@ -1730,7 +1739,8 @@ export const MainPanel: React.FC<MainPanelProps> = ({
           <Tooltip
             content={t("scrollBottom")}
             placement="top"
-            triggerStyle={{ flex: 1, maxWidth: "120px" }}>
+            showOnlyWhenTruncated
+            triggerStyle={{ flex: 1, maxWidth: "120px", minWidth: 0 }}>
             <button
               type="button"
               className="gh-interactive scroll-nav-btn gh-panel-footer-action"

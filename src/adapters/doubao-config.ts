@@ -18,7 +18,6 @@ interface DoubaoSiteSelectors extends SitePackSelectors {
   chatContent: string[]
   userQuery: string
   assistantResponse: string
-  newChatButton: string[]
   stopButton: string[]
 }
 
@@ -82,19 +81,11 @@ export interface DoubaoSiteConfig extends BuiltinSiteConfig {
 }
 
 /** 内置修复修改默认配置时必须递增，使旧缓存 patch 自动失效。 */
-export const DOUBAO_CONFIG_VERSION = 9
+export const DOUBAO_CONFIG_VERSION = 11
 
 const createDoubaoConfig = (): DoubaoSiteConfig => {
   const sidebarRoot = "#flow_chat_sidebar"
   const conversationItem = `${sidebarRoot} a[id^="conversation_"][href*="/chat/"]`
-  const newChatIconPath = 'svg path[d^="M12.6221 1.01074"]'
-  const newChatButton = [
-    `${sidebarRoot} [class*="sidebar_nav_item"]:has(${newChatIconPath})`,
-    `[class*="sidebar_nav_item"]:has(${newChatIconPath})`,
-    `div[class*="cursor-pointer"]:has(${newChatIconPath})`,
-    `:is(button, div):has(> svg > ${newChatIconPath})`,
-    `${sidebarRoot} > div:nth-child(2)`,
-  ]
   const virtualScroll = '[class*="v_list_scroller"]'
   const virtualRow = ".v_list_row"
   const messageBlock = '[data-target-id="message-box-target-id"]'
@@ -123,8 +114,10 @@ const createDoubaoConfig = (): DoubaoSiteConfig => {
   const contentColumn = `${mainLayoutScope} .flex.h-full.min-h-0.w-full.flex-1.flex-col:has(${virtualScroll}):has([class*="input-content-container"])`
   const newChatSafeArea = `${mainLayoutScope} [class*="-mt-[var(--header-height)]"][class*="flex-grow"][class*="items-center"]:has([class*="input-content-container"])`
   const canvasScope = "aside:has(.code-canvas)"
-  // v3 模型切换入口换成 div 形态的 Radix trigger，用语义化的 data-valid-btn 定位
+  // v3 模型切换入口换成 div 形态的 Radix trigger，用语义化的 data-valid-btn 定位；
+  // Dola 海外版同一入口命名为 mode-select-action-btn
   const modelSelectorButton = '[data-valid-btn="model-select-action-btn"]'
+  const dolaModelSelectorButton = '[data-valid-btn="mode-select-action-btn"]'
   const dropdownMenuTrigger = 'button[data-slot="dropdown-menu-trigger"][aria-haspopup="menu"]'
   // v3 停止按钮无 testid，退化为 CSS module 前缀匹配
   const stopButtonSelectors = [
@@ -153,7 +146,6 @@ const createDoubaoConfig = (): DoubaoSiteConfig => {
       chatContent: [assistantContent, userQuery],
       userQuery,
       assistantResponse,
-      newChatButton,
       stopButton: stopButtonSelectors,
     },
     input: { mode: "contenteditable", submitKey: "Enter" },
@@ -164,12 +156,11 @@ const createDoubaoConfig = (): DoubaoSiteConfig => {
         '[data-testid="chat_list_item_title"], [class*="overallTitle-"], [class*="title-"]',
       urlTemplate: "/chat/{id}",
       activeMatch: '[aria-current="page"], [class*="active-link-"], .e2e-test-active',
-      navigationStrategy: "click-item",
       shadow: false,
     },
     generating: { existsSelectors: stopButtonSelectors },
     modelSwitcher: {
-      selectorButtonSelectors: [modelSelectorButton, dropdownMenuTrigger],
+      selectorButtonSelectors: [modelSelectorButton, dolaModelSelectorButton, dropdownMenuTrigger],
       menuItemSelector: 'div[role="menuitem"][data-slot="dropdown-menu-item"]',
       menuRenderDelay: 100,
     },

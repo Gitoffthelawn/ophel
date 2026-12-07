@@ -1,5 +1,5 @@
 /**
- * 豆包适配器（www.doubao.com）
+ * 豆包适配器（www.doubao.com / www.dola.com 海外版 Dola）
  *
  * 选择器策略：
  * - 侧边栏基于新结构的稳定根节点 `#flow_chat_sidebar`
@@ -60,6 +60,7 @@ import {
 import { htmlToMarkdown, type ExportBundle, type ExportMessage } from "~utils/exporter"
 import { t } from "~utils/i18n"
 import { EVENT_OUTLINE_DATA_UPDATED } from "~utils/messaging"
+import { runAfterThemeTransition } from "~utils/theme-transition"
 
 import {
   SiteAdapter,
@@ -82,11 +83,17 @@ import { DOUBAO_CONFIG, DOUBAO_CONFIG_VERSION, type DoubaoSiteConfig } from "./d
 
 /** 匹配 /chat/{id}、/code/chat/{id} 或 /thread/{id}，捕获对话 ID */
 const conversationPathPattern = /^(?:(?:\/code)?\/chat|\/thread)\/([^/?#]+)/
-const DOUBAO_HOST = "www.doubao.com"
+// 裸域名均 302 到 www 子域，content script 注入链路也只匹配 www，无需覆盖裸域名
+const DOLA_HOST = "www.dola.com"
+const DOUBAO_HOSTS = new Set(["www.doubao.com", DOLA_HOST])
 const DOUBAO_THEME_STORAGE_KEY = "dbx-web-theme"
 
 function isDoubaoHost(): boolean {
-  return typeof window !== "undefined" && window.location.hostname === DOUBAO_HOST
+  return typeof window !== "undefined" && DOUBAO_HOSTS.has(window.location.hostname)
+}
+
+function isDolaHost(): boolean {
+  return typeof window !== "undefined" && window.location.hostname === DOLA_HOST
 }
 
 /**
@@ -244,7 +251,7 @@ export class DoubaoAdapter extends SiteAdapter {
   }
 
   getName(): string {
-    return "豆包"
+    return isDolaHost() ? "Dola" : "豆包"
   }
 
   getBuiltinConfig(): DoubaoSiteConfig {
@@ -604,7 +611,7 @@ export class DoubaoAdapter extends SiteAdapter {
 
   getNewTabUrl(): string {
     const prefix = window.location.pathname.startsWith("/code/") ? "/code" : ""
-    return `https://www.doubao.com${prefix}/chat/`
+    return `${window.location.origin}${prefix}/chat/`
   }
 
   // ===== 对话列表 =====
@@ -636,18 +643,9 @@ export class DoubaoAdapter extends SiteAdapter {
   }
 
   navigateToConversation(id: string, url?: string): boolean {
-    const link = this.getConversationRows().find(
-      (candidate) => this.extractConversationId(candidate) === id,
-    )
-    if (this.config.conversation.navigationStrategy === "click-item" && link) {
-      link.click()
-      return true
-    }
-    // 降级：优先 history 导航免刷新（路由响应 popstate，已实测），失败再整页刷新
     const targetUrl = url || this.getConversationUrl(id)
     if (this.navigateViaHistory(targetUrl)) return true
-    window.location.href = targetUrl
-    return true
+    return super.navigateToConversation(id, targetUrl)
   }
 
   getSidebarScrollContainer(): Element | null {
@@ -1196,9 +1194,10 @@ export class DoubaoAdapter extends SiteAdapter {
 
       try {
         const url = new URL(source)
+        // Dola 图片 CDN 在 ibyteimg.com 下，且签名域名为 flow-image-sign（无 x）
         const isGeneratedImage =
-          /(^|\.)byteimg\.com$/i.test(url.hostname) &&
-          (/\/rc_gen_image\//i.test(url.pathname) || /flow-imagex-sign/i.test(url.hostname))
+          /(^|\.)i?byteimg\.com$/i.test(url.hostname) &&
+          (/\/rc_gen_image\//i.test(url.pathname) || /flow-image/i.test(url.hostname))
 
         if (!isGeneratedImage) return
       } catch {
@@ -2938,20 +2937,22 @@ export class DoubaoAdapter extends SiteAdapter {
 
       applyDoubaoThemeDom(resolvedMode)
 
-      // 与真实 storage 事件语义对齐：仅在值变化时派发，避免 ThemeManager 无谓 reconcile
+      // 与真实 storage 事件语义对齐：仅在值变化时派发，过渡窗口内延后至动画结束后派发
       if (
         previousValue !== targetMode &&
         typeof window !== "undefined" &&
         typeof window.dispatchEvent === "function"
       ) {
-        window.dispatchEvent(
-          new StorageEvent("storage", {
-            key: DOUBAO_THEME_STORAGE_KEY,
-            oldValue: previousValue,
-            newValue: targetMode,
-            storageArea: localStorage,
-          }),
-        )
+        runAfterThemeTransition(() => {
+          window.dispatchEvent(
+            new StorageEvent("storage", {
+              key: DOUBAO_THEME_STORAGE_KEY,
+              oldValue: previousValue,
+              newValue: targetMode,
+              storageArea: localStorage,
+            }),
+          )
+        }, `storage:${DOUBAO_THEME_STORAGE_KEY}`)
       }
 
       return true
@@ -2972,10 +2973,6 @@ export class DoubaoAdapter extends SiteAdapter {
 
   getStopButtonSelectors(): string[] {
     return [...this.config.selectors.stopButton]
-  }
-
-  getNewChatButtonSelectors(): string[] {
-    return [...this.config.selectors.newChatButton]
   }
 
   getSubmitButtonSelectors(): string[] {

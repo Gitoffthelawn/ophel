@@ -9,6 +9,102 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### 🚀 New Features
+
+- **Mi Browser extension support** — Ophel now runs on Mi Browser for phones and tablets with responsive popup layouts, touch-friendly controls, and tab-based permission authorization. (#1108)
+
+### 🐛 Bug Fixes
+
+- **Grok bookmark and copy button overlap** — Fixed an issue where the inline bookmark icon overlapped the native copy button next to user messages on Grok. (#1106, #1107)
+
+---
+
+## [1.3.8][1.3.8] - 2026-12-02
+
+### ✨ Improvements
+
+- **Chat and panel performance** — Reduced repeated page and outline updates during AI replies and stopped background work while the panel is collapsed or Global Search is closed, easing lag in long chats and diagram-heavy pages. (#1094)
+- **Theme switching smoothness** — Shortened theme transitions and paused competing page updates during switching, while applying cross-mode preset changes in one step without stutter or double flashes. (#1095)
+- **Advanced Features Access and Site Pack authorization** — Added a "Strongly Recommended" badge and clearer description to Advanced Features Access, with one-click setup in Site Packs and per-site prompts to avoid repeated site grants and update auto-disabling. (#1096)
+- **Tooltip interactions and positioning** — Tooltips now hide when scrolling lists or opening menus, show only one at a time without lingering on touch taps, open away from neighboring controls, and fix dark popup contrast plus misplaced or redundant hints. (#885, #1097)
+- **ChatGPT outline performance in long chats** — With "Show Word Count" on, refreshing the outline during streaming replies no longer recounts the whole conversation, easing lag in long chats. (#1103)
+
+### 🐛 Bug Fixes
+
+- **Console warning on some sites** — Fixed an "unload is not allowed" permissions policy warning logged on sites that restrict unload handlers. (#1100)
+- **ChatGPT theme switching** — Fixed an issue where switching themes on ChatGPT left reply text unreadable, failed to persist across reloads, or went out of sync with the page. (#1104)
+
+---
+
+## [1.3.7][1.3.7] - 2026-11-28
+
+### 🚀 New Features
+
+- **Image export** — Share conversations as PNG/JPG images with automatic themes, custom watermarks, adjustable content and appearance, preview zoom, and saved export preferences. (#1073, #1078, #1084)
+- **Muse SitePack** — Adds outlines, basic export, prompt insertion, width controls, and Zen Mode to Muse main and side chats, and fixes return anchors when scrolling in reverse. (#1083)
+
+### ✨ Improvements
+
+- **Markdown export and outline heading hierarchy** — Exported and copied Markdown chats and outlines now use top-level headings for turns, place metadata in a quote block, and shift message headings down when needed so outlines stay nested. (#1085, #1087)
+
+### 🐛 Bug Fixes
+
+- **Kimi table copying and Markdown export** — Fixed duplicate table copy buttons, incomplete copied tables, and broken tables and paragraph breaks in exported conversations. (#1079, #1080)
+- **Kimi interface update** — Restored outline jumps, scroll to top/bottom, reading position restore, page width controls, and full Markdown export with thoughts for tool-call answers after Kimi's interface update. (#1089, #1090, #1091)
+
+---
+
+## [1.3.6][1.3.6] - 2026-11-26
+
+### 🚀 New Features
+
+- **WebDAV automatic backups** — Schedule backups without reading history, keep the latest seven automatic backups per device, and restore manually. (#246, #1062)
+
+### ✨ Improvements
+
+- **Conversation sync and cleanup** — Missing chats remain local for review, selective cleanup, and timed undo, while initial sync shows stoppable progress once chats are found. (#1064, #1067, #1068, #1070)
+- **Conversation navigation** — Built-in sites now switch chats within the page, ChatGPT project and GPT chats retain their original links, and starting a new chat no longer reloads a slowly rendering page. (#1066, #1075)
+
+### 🐛 Bug Fixes
+
+- **Account and workspace chat isolation** — Chats stay separate across accounts and workspaces, and switching ChatGPT workspaces no longer mixes previously synced personal chats into team history. (#1069, #1071, #1075)
+- **Claude interface update** — Restored full conversation sync, outline jumps, message sending, thought export, and panel avoidance after Claude's interface update. (#1071)
+- **Grok interface redesign** — Fixed the current conversation title missing, Zen Mode failing to hide the sidebar, and the new-chat shortcut reloading the page after Grok's interface update. (#1065)
+- **ChatGLM interface update** — Restored the outline, Smart Avoidance, Clean Mode, and Page Width controls after chatglm.cn's interface redesign. (#1074, #1076)
+
+---
+
+## [1.3.5][1.3.5] - 2026-11-19
+
+### 🚀 New Features
+
+- **WorkBuddy support** — Added support for WorkBuddy (workbuddy.cn / workbuddy.ai), with outlines, export, prompt insertion, panel avoidance, and host theme sync. (#1050, #1051)
+- **First-run tour** — After accepting the disclaimer, new users go straight into a guided tour starting with Outline, followed by Conversations, Prompts, and Settings. (#1057)
+
+### ✨ Improvements
+
+- **Settings layout and icons** — Site Packs now uses the same content width as other settings pages, with updated navigation and page title icons. (#1052)
+- **Layered settings** — Low-frequency options in cards like Export and Notifications now sit under an "Advanced options" toggle at the bottom of each card, keeping everyday options in focus. (#1055, #1058)
+
+### 🐛 Bug Fixes
+
+- **ChatGPT theme switching** — Fixed an issue where switching between light and dark mode in Ophel did not change ChatGPT's page colors after its interface update. (#1060)
+
+---
+
+## [1.3.4][1.3.4] - 2026-11-16
+
+### 🚀 New Features
+
+- **Dola support** — Added support for Dola (dola.com), Doubao's international version, with the same outlines, export, and panel features as Doubao. (#1046)
+
+### 🐛 Bug Fixes
+
+- **ChatGPT table distortion** — Fixed an issue where tables in ChatGPT answers were stretched and misaligned after opening the panel or changing the site width; tables now stay as wide as the content. (#1037, #1042)
+- **Clean Mode hiding chat input** — Fixed Clean Mode hiding the input box on Qianwen's new chat page; disclaimer hiding on Qianwen and DeepSeek now matches content instead of element position, and Qianwen's "AI-generated content" notice is hidden again. (#1041, #1043, #1045)
+- **Multi-domain site data isolation** — Kimi, Doubao/Dola, and Z.ai now separate local data by domain while sharing settings; existing local data is not migrated, so resync conversations to rebuild the list. (#1047)
+- **Site adaptation updates not applying** — Fixed an issue where pushed site adaptation updates were silently rejected by over-strict validation and never took effect; updates now apply as expected. (#1048)
+
 ---
 
 ## [1.3.3][1.3.3] - 2026-11-11
@@ -1707,6 +1803,11 @@ This is the first official release of Ophel, providing comprehensive enhancement
 
 ---
 
+[1.3.8]: https://github.com/urzeye/ophel/releases/tag/v1.3.8
+[1.3.7]: https://github.com/urzeye/ophel/releases/tag/v1.3.7
+[1.3.6]: https://github.com/urzeye/ophel/releases/tag/v1.3.6
+[1.3.5]: https://github.com/urzeye/ophel/releases/tag/v1.3.5
+[1.3.4]: https://github.com/urzeye/ophel/releases/tag/v1.3.4
 [1.3.3]: https://github.com/urzeye/ophel/releases/tag/v1.3.3
 [1.3.2]: https://github.com/urzeye/ophel/releases/tag/v1.3.2
 [1.3.1]: https://github.com/urzeye/ophel/releases/tag/v1.3.1

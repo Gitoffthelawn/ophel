@@ -19,6 +19,26 @@ export const pt = {
     "Ao clicar no botão acima, você confirma que leu, compreendeu e concorda com o conteúdo acima.",
   disclaimerContribute: "Contribuir",
 
+  // Tour inicial do painel
+  onboardingTourAriaLabel: "Tour do painel",
+  onboardingTourStepOf: "Etapa {current} de {total}",
+  onboardingTourOutlineTitle: "Índice",
+  onboardingTourOutlineDesc:
+    "Analisa a estrutura da conversa em tempo real. Clique numa entrada para saltar, com pesquisa e marcadores.",
+  onboardingTourConversationsTitle: "Chats",
+  onboardingTourConversationsDesc:
+    "Os chats do site são sincronizados aqui automaticamente. Organize-os com pastas e etiquetas e encontre-os quando quiser.",
+  onboardingTourPromptsTitle: "Comandos",
+  onboardingTourPromptsDesc:
+    "Guarde os comandos frequentes como modelos e insira-os com um clique, com variáveis e envio em fila.",
+  onboardingTourSettingsTitle: "Definições",
+  onboardingTourSettingsDesc:
+    "Temas, atalhos, cópias de segurança e adaptação de sites estão nesta engrenagem.",
+  onboardingTourSkip: "Ignorar",
+  onboardingTourPrev: "Anterior",
+  onboardingTourNext: "Seguinte",
+  onboardingTourDone: "Começar",
+
   tabPrompts: "Comandos",
   tabSettings: "Ajustes",
 
@@ -106,6 +126,15 @@ export const pt = {
   sitePacksPermissionDenied:
     'O acesso aos sites para "{name}" não foi concedido, então o pacote permanece desativado.',
   sitePacksPermissionReviewTitle: "Reautorizar pacotes restaurados",
+  sitePacksPermissionAllUrlsHint:
+    "Evite solicitações por site ao instalar pacotes e impeça o navegador de desativar o Ophel automaticamente quando atualizações adicionarem novos sites.",
+  sitePacksPermissionAllowAll: "Conceder acesso a todos os sites",
+  sitePacksPermissionAllUrlsCancelled:
+    "Acesso a todos os sites não concedido. Você ainda pode clicar em Aceitar acima apenas para este site.",
+  sitePacksAllUrlsBannerDesc:
+    "Instale pacotes de site e domínios personalizados sem solicitações por site e evite que o navegador desative o Ophel quando atualizações adicionarem novos sites.",
+  sitePacksEnableAdvancedAccess: "Ativar agora",
+  sitePacksAuthorizeAllAction: "Ativar acesso avançado (Todos)",
   sitePacksInvalidFile: "Este arquivo JSON não é um SitePack válido.",
   sitePacksValidationErrorsTitle: "Detalhes da validação",
   sitePacksStoredIssuesTitle: "Problemas dos pacotes armazenados",
@@ -156,7 +185,7 @@ export const pt = {
 
   pageContentPageDesc: "Ajustar layout da página e exibição de conteúdo",
   backupPageDesc: "Gerenciar backup, sincronização em nuvem e permissões",
-  aboutPageDesc: "A IA ao seu alcance.",
+  aboutPageDesc: "Cada pergunta traça um caminho",
   tsPlasmoDesc: "Framework de extensões de navegador",
   tsReactDesc: "Biblioteca de interface de usuário",
   tsTypescriptDesc: "JavaScript com tipagem",
@@ -194,9 +223,10 @@ export const pt = {
     "Você pode alterar ou revogar o acesso em Sites → Ophel Atlas. Depois volte ao Ophel e clique em “Atualizar status”.",
   safariWebsiteAccessScopeHint:
     "Aqui é verificado apenas o acesso a todos os sites. Os sites permitidos individualmente continuam disponíveis mesmo sem acesso a todos os sites.",
+  permissionStronglyRecommended: "Altamente recomendado",
   permissionWebdavAccess: "Acesso a Recursos Avançados",
   permissionWebdavAccessDesc:
-    "Permitir que o Ophel acesse recursos entre sites para sincronização WebDAV, remoção de marcas d'água em imagens de IA, exportação de imagens e anexos das conversas e execução de Site Packs sem solicitações por site.",
+    "Permitir que o Ophel acesse recursos entre sites para sincronização WebDAV, remoção de marcas d'água, exportação de imagens e anexos, Site Packs sem solicitações por site e evitar a desativação automática quando atualizações adicionam novos sites.",
 
   // Required permissions
   permissionStorage: "Armazenamento",
@@ -474,6 +504,7 @@ export const pt = {
     "Quando ativado, um clique duplo envia o prompt diretamente. Prompts com variáveis são enviados após a confirmação.",
   promptSent: "Prompt enviado",
   promptSendFailed: "Falha ao enviar, o prompt permanece na caixa de entrada",
+  promptClearFailed: "Não foi possível limpar o campo de entrada. Limpe-o manualmente.",
   promptQueued: "{count} prompt(s) adicionados à fila",
   promptAddToQueue: "Adicionar à fila",
   promptSplitLinesToQueue: "Dividir linhas e adicionar à fila",
@@ -783,6 +814,7 @@ export const pt = {
     "Ajusta a largura da página do chat em tempo real. Quando o desvio inteligente está ativado, a página abre espaço para o painel aberto, então a largura real pode ficar um pouco menor.",
   panelAvoidanceTitle: "Desvio inteligente",
   betaBadge: "Beta",
+  settingsAdvancedToggle: "Opções avançadas",
   panelAvoidanceDesc:
     "Ajusta automaticamente a área de conteúdo do site atual enquanto o painel está aberto; desativado em telas estreitas.",
   widthValue: "Largura",
@@ -997,6 +1029,16 @@ export const pt = {
   conversationsSync: "Sincro",
   conversationsSyncTooltip: "Importar chats deste site",
   conversationsSyncing: "Sincronizando...",
+  conversationsInitialSyncTitle: "Primeira sincronização do histórico",
+  conversationsSyncProgress: "{count} conversas lidas",
+  conversationsSyncSaving: "Salvando conversas…",
+  conversationsSyncStop: "Parar",
+  conversationsSyncStopping: "Parando…",
+  conversationsInitialSyncComplete: "Primeira sincronização concluída: {count} conversas lidas",
+  conversationsSyncPartial:
+    "{count} conversas salvas. A sincronização está incompleta; sincronize novamente.",
+  conversationsSyncCancelled: "Sincronização interrompida. {count} conversas mantidas.",
+  conversationsSyncFailed: "Falha na sincronização. {count} conversas mantidas; tente novamente.",
   conversationsSynced: "Pronto",
   conversationsAddFolder: "Pasta",
   conversationsOpenInNewTab: "Abrir em nova aba",
@@ -1013,10 +1055,10 @@ export const pt = {
   conversationsIcon: "Ícone",
   conversationsFolderName: "Nome",
   conversationsFolderNamePlaceholder: "Digite o nome...",
-  conversationsSyncEmpty: "Sem chats encontrados",
+
   conversationsSyncNoChange: "«{folder}» está atualizada",
   conversationsSyncUpdated: "{updated} chats atualizados",
-  conversationsSyncRemoved: "{removed} registos locais removidos",
+
   conversationsSyncNoSidebarItems:
     "Nenhuma conversa detectada na barra lateral. Abra a barra e tente novamente.",
   conversationsSyncResult: "{added} chats sincronizados em «{folder}»",
@@ -1036,8 +1078,7 @@ export const pt = {
   conversationsMoveTo: "Mover conversa",
   conversationsSetTag: "Definir etiqueta",
   conversationsMoved: "Movido para: ",
-  conversationsSyncDeleteTitle: "Sincro de Exclusão",
-  conversationsSyncDeleteMsg: "Detectados {count} excluídos na nuvem. Excluir localmente também?",
+
   deleteConvRemoteError: "Removido do painel, mas a exclusão na nuvem falhou",
   conversationsDeleted: "Removido",
   // Conversation Settings
@@ -1046,6 +1087,32 @@ export const pt = {
   conversationsSyncUnpinDesc: "Ao sincronizar, desafixar localmente o que foi desafixado no site",
   folderRainbowLabel: "Pastas Arco-íris",
   folderRainbowDesc: "Cores aleatórias para as pastas",
+  conversationsMissingNotice:
+    "{count} conversas não foram encontradas na última sincronização. Os registros locais foram mantidos.",
+  conversationsMissingCompact: "{count} conversas não encontradas na última sincronização",
+  conversationsMissingReview: "Revisar",
+  conversationsMissingTitle: "Revisar conversas não encontradas",
+  conversationsMissingDescription:
+    "Não encontrado não significa excluído. As conversas podem estar em projetos, arquivadas ou não carregadas.",
+  conversationsMissingSearch: "Buscar títulos, pastas ou etiquetas",
+  conversationsMissingSelectResults: "Todos os resultados",
+  conversationsMissingSelection: "{selected} selecionados / {total} no total",
+  conversationsMissingInvertSelection: "Inverter seleção",
+  conversationsMissingResolved:
+    "Estes registros foram encontrados novamente ou removidos. Nada para limpar.",
+  conversationsMissingOpen: "Abrir conversa original em nova aba",
+  conversationsMissingLocalOnly:
+    "Apenas registros do Ophel são removidos, sem afetar as conversas do site. Desfaça antes que o aviso com a contagem regressiva feche.",
+  conversationsMissingKeep: "Agora não",
+  conversationsMissingRemove: "Remover apenas registros do Ophel ({count})",
+  conversationsMissingChanged: "A lista mudou. Os registros foram mantidos; revise novamente.",
+  conversationsCleanupDone: "{count} registros do Ophel removidos",
+  conversationsCleanupUndoHint:
+    "Fecha após {seconds} segundos. Passe o cursor ou dê foco para pausar a contagem regressiva.",
+  conversationsCleanupUndo: "Desfazer",
+  conversationsCleanupRestored: "Registros, pastas e etiquetas originais restaurados",
+  conversationsSyncNoData:
+    "Não foi possível ler as conversas. Os registros locais foram mantidos. Tente novamente mais tarde.",
   conversationsSyncDeleteLabel: "Excluir também no site",
   conversationsSyncDeleteDesc:
     "Ao excluir uma conversa no Ophel, a original no site também é excluída. Não é possível desfazer.",
@@ -1084,6 +1151,99 @@ export const pt = {
   exportMetaTime: "Data",
   exportMetaSource: "Origem",
   exportNotSupported: "Não suportado aqui",
+  // Image export
+  exportToImage: "Imagem para compartilhar",
+  imageExportTitle: "Exportar como imagem",
+  imageExportPreview: "Prévia da imagem",
+  imageExportLayout: "Modo de saída",
+  imageExportSingle: "Uma imagem longa",
+  imageExportSplit: "Dividir automaticamente",
+  imageExportSingleLimit:
+    "A imagem excede o tamanho seguro nesta resolução. Use a resolução padrão ou divida-a.",
+  imageExportSingleLimitNoScale:
+    "A imagem excede o tamanho seguro para uma única imagem. Use a divisão automática.",
+  imageExportUseStandard: "Usar resolução padrão",
+  imageExportUseSplit: "Dividir automaticamente",
+  imageExportFormat: "Formato da imagem",
+  imageExportTheme: "Tema da imagem",
+  imageExportQuality: "Resolução",
+  imageExportStandard: "Padrão · 1×",
+  imageExportHigh: "Alta · 2×",
+  imageExportIncludeQuestions: "Incluir perguntas",
+  imageExportBranding: "Assinatura da marca",
+  imageExportBrandingHint: "Mostrar o logotipo e a atribuição em cada imagem.",
+  imageExportPoweredBy: "Powered by Ophel Atlas",
+  imageExportPreparing: "Preparando layout, imagens e diagramas…",
+  imageExportApplying: "Aplicando formato e marca d’água…",
+  imageExportProgress: "Gerando imagens {current} / {total}…",
+  imageExportReadySingle: "1 imagem pronta.",
+  imageExportReady: "Imagens prontas: {count}.",
+  imageExportPage: "Imagem {index} / {total} · {width} × {height}",
+  imageExportOpenPreview: "Abrir imagem completa",
+  imageExportDownload: "Baixar imagem",
+  imageExportDownloadAll: "Baixar tudo (ZIP)",
+  imageExportCopy: "Copiar imagem",
+  imageExportCopied: "Copiado",
+  imageExportCopyHint: "Só é possível copiar um PNG individual. Baixe várias imagens em um ZIP.",
+  imageExportCopyPngOnlyHint:
+    "Apenas imagens PNG podem ser copiadas. Mude para PNG ou baixe a imagem.",
+  imageExportCopyUnavailable: "Este navegador não permite copiar imagens. Baixe para compartilhar.",
+  imageExportCopying: "Copiando imagem…",
+  imageExportCopyFailed: "Não foi possível copiar a imagem. Tente novamente ou baixe-a.",
+  imageExportImageFailed:
+    "Não foi possível carregar uma imagem. Verifique o acesso ao anexo e tente novamente.",
+  imageExportDiagramFailed:
+    "Não foi possível renderizar um diagrama Mermaid. Verifique a sintaxe e tente novamente.",
+  imageExportRenderFailed: "Não foi possível gerar as imagens. Tente novamente.",
+  imageExportLimit:
+    "O conteúdo excede o limite de imagens. Selecione menos trechos e tente novamente.",
+  imageExportContentChanged:
+    "Os trechos da conversa mudaram. Feche e selecione o conteúdo novamente.",
+  imageExportEmpty:
+    "Nenhum conteúdo para exportar. Inclua as perguntas ou selecione outros trechos.",
+  imageExportRetry: "Gerar novamente",
+
+  imageExportFollowTheme: "Seguir tema",
+  imageExportContent: "Conteúdo",
+  imageExportEditTitle: "Título da imagem",
+  imageExportShowTitle: "Mostrar título",
+  imageExportShowSource: "Mostrar origem",
+  imageExportShowTime: "Mostrar data de exportação",
+  imageExportTypography: "Layout e aparência",
+  imageExportWidth: "Largura da imagem",
+  imageExportNarrow: "Estreita",
+  imageExportWide: "Larga",
+  imageExportFontSize: "Tamanho do texto",
+  imageExportSmall: "Pequeno",
+  imageExportMedium: "Padrão",
+  imageExportLarge: "Grande",
+  imageExportAppearance: "Aparência",
+  imageExportPaper: "Papel",
+  imageExportCard: "Cartão",
+  imageExportShadow: "Sombra",
+  imageExportWatermark: "Marca d’água",
+  imageExportWatermarkText: "Texto da marca d’água",
+  imageExportWatermarkPlaceholder: "Digite o texto da marca d’água",
+  imageExportWatermarkMode: "Posição da marca d’água",
+  imageExportWatermarkFooter: "Assinatura no rodapé",
+  imageExportWatermarkTile: "Repetir em toda a imagem",
+  imageExportWatermarkColor: "Cor do texto",
+  imageExportWatermarkAutoColor: "Cor do texto automática",
+  imageExportWatermarkOpacity: "Opacidade",
+  imageExportWatermarkSize: "Tamanho da letra",
+  imageExportWatermarkAdvanced: "Opções avançadas da marca d’água",
+  imageExportWatermarkRotation: "Rotação",
+  imageExportWatermarkGapX: "Espaçamento horizontal",
+  imageExportWatermarkGapY: "Espaçamento vertical",
+  imageExportWatermarkStagger: "Alternar linhas",
+  imageExportReset: "Restaurar padrão",
+  imageExportUndoReset: "Desfazer",
+  imageExportRemembered:
+    "As opções são salvas automaticamente. O título editado vale apenas para esta exportação.",
+  imageExportZoom: "Zoom da prévia",
+  imageExportFit: "Ajustar à largura",
+  imageExportTotalSize: "Total: {size}",
+
   exportToTXT: "TXT",
   exportToHTML: "HTML",
   exportMetaUrl: "Link",
@@ -1214,6 +1374,21 @@ export const pt = {
   webdavUploadBtn: "Enviar",
   webdavDownloadBtn: "Baixar",
   webdavDownloadConfirm: "Baixar substituirá os dados atuais. Continuar?",
+  webdavAutoBackup: "Backup automático",
+  webdavAutoBackupDesc:
+    "Envie backups agendados sem o histórico de leitura. Mantenha os 7 backups automáticos mais recentes por dispositivo; restauração manual.",
+  webdavAutoBackupInterval: "Intervalo de backup",
+  webdavAutoBackupHourly: "A cada hora",
+  webdavAutoBackupHours: "A cada {hours} horas",
+  webdavAutoBackupUserscriptHint:
+    "O script de usuário precisa de pelo menos uma página com o Ophel aberta. Os backups automáticos param quando todas essas páginas são fechadas.",
+  webdavBackupFailed:
+    "O último backup ou restauração falhou. Verifique as configurações e a rede e tente novamente manualmente.",
+  webdavBusy: "Um backup ou restauração está em andamento. Tente novamente mais tarde.",
+  webdavCleanupFailed:
+    "Backup enviado, mas não foi possível excluir os backups automáticos antigos ({detail}).",
+  webdavPermissionDenied:
+    "Sem permissão de acesso ao servidor WebDAV. Salve a configuração novamente e permita o acesso.",
   webdavLastSync: "Última sincronização: {time}",
   webdavConnectionSuccess: "OK",
   webdavUploadSuccess: "Enviado",
@@ -1293,7 +1468,8 @@ export const pt = {
 
   // ======== Permission Request Dialog ========
   permAllUrlsTitle: "Acesso a Tudo",
-  permAllUrlsDesc: "Para WebDAV e remover marcas d'água.",
+  permAllUrlsDesc:
+    "Usado para sincronização WebDAV, remoção de marcas d'água, exportação de imagens/anexos, Site Packs sem solicitações por site e para evitar a desativação automática ao atualizar.",
   permWebdavTitle: "Acesso à Rede",
   permWebdavDesc: "Sincro WebDAV precisa ver seu servidor. Você poderá usar backups após aceitar.",
   permTabsTitle: "Abas",
@@ -1310,7 +1486,8 @@ export const pt = {
   permissionDenied: "Negado",
   revokeConfirmDefault: "Remover permissão? Algumas coisas vão parar de funcionar.",
   revokeConfirmNotifications: "Sem avisos? Desligará [Notificações].",
-  revokeConfirmWebdav: "Remover acesso avançado? Falharão [Marcas d'água] e [WebDAV].",
+  revokeConfirmWebdav:
+    "Remover acesso avançado? [Marcas d'água] e [WebDAV] serão desativados, e os Site Packs instalados poderão exigir autorização por site.",
   warning: "Aviso",
   windowClosing: "Fechando...",
   allow: "Aceitar",
@@ -1516,6 +1693,8 @@ Dê o código e depois um resumo de melhorias.`,
   shortcutTogglePanelMode: "Alternar modo do painel (Ancorado/Flutuante)",
   shortcutToggleTheme: "Trocar Tema",
   shortcutOpenSettings: "Abrir Ajustes",
+  shortcutSwitchTabGroup: "Alternar abas do painel",
+  shortcutExpandLevelGroup: "Expandir até um nível específico",
   shortcutSwitchTab1: "Aba 1",
   shortcutSwitchTab2: "Aba 2",
   shortcutSwitchTab3: "Aba 3",
@@ -1737,13 +1916,14 @@ Dê o código e depois um resumo de melhorias.`,
   exportPackagingLabel: "Método de exportação Markdown",
   exportDefaultFormatLabel: "Formato de exportação padrão",
   exportDefaultFormatDesc:
-    "Define o formato padrão usado pelo atalho de teclado e pela exportação rápida (Markdown / JSON / TXT / HTML)",
+    "Define o formato padrão usado pelo atalho de teclado e pela exportação rápida",
 
   exportPackagingDesc:
     "O ZIP inclui o arquivo Markdown e anexos baixáveis, salva os anexos em assets e os referencia com caminhos relativos.",
   exportPackagingMarkdown: "Markdown",
   exportPackagingZip: "ZIP",
   exportFormat: "Formato de exportação",
+  exportQuickCopy: "Cópia rápida",
   exportOptions: "Opções de exportação",
   exportPackagingZipOption: "Compactar como ZIP (com anexos)",
   exportConversationTitle: "Exportar conversa",

@@ -43,9 +43,13 @@ import {
   isValidWebDAVProvider,
   getWebDAVSyncManager,
   type BackupFile,
+  type WebDAVConfigStore,
   type WebDAVProvider,
 } from "~core/webdav-sync"
 import { platform } from "~platform"
+import { subscribeWebDAVStatus } from "~core/webdav-storage"
+import type { WebDAVStatus } from "~types/webdav"
+import { normalizeWebDAVInterval, WEBDAV_BACKUP_INTERVALS } from "~types/webdav"
 import { useBookmarkStore } from "~stores/bookmarks-store"
 import { useClaudeSessionKeysStore } from "~stores/claude-sessionkeys-store"
 import { useConversationsStore } from "~stores/conversations-store"
@@ -53,7 +57,7 @@ import { useFoldersStore } from "~stores/folders-store"
 import { usePromptChainsStore } from "~stores/prompt-chains-store"
 import { usePromptsStore } from "~stores/prompts-store"
 import { useReadingHistoryStore } from "~stores/reading-history-store"
-import { useSettingsStore } from "~stores/settings-store"
+import { getSettingsState, useSettingsStore } from "~stores/settings-store"
 import { useTagsStore } from "~stores/tags-store"
 import { formatDateTime } from "~utils/format"
 import { getCurrentLocale, t } from "~utils/i18n"
@@ -67,7 +71,7 @@ import {
 import { CLEAR_ALL_FLAG_KEY, DEFAULT_SETTINGS, RESTORE_FLAG_KEY } from "~utils/storage"
 import { showToast as showDomToast } from "~utils/toast"
 
-import { PageTitle, SettingCard, SettingRow, TabGroup } from "../components"
+import { PageTitle, SettingCard, SettingRow, TabGroup, ToggleRow } from "../components"
 import PermissionsPage from "./PermissionsPage"
 
 interface BackupPageProps {
@@ -77,6 +81,9 @@ interface BackupPageProps {
 }
 
 interface WebDAVFormState {
+  enabled: boolean
+  syncMode: "manual" | "auto"
+  syncInterval: number
   url: string
   username: string
   password: string
@@ -84,7 +91,7 @@ interface WebDAVFormState {
   provider: WebDAVProvider
 }
 
-type WebDAVAction = "test" | "upload" | "restore"
+type WebDAVAction = "test" | "upload" | "restore" | "save"
 
 // 导入预览按用户能理解的功能归类展示备份内容；存储键与 backup-codec 的用户数据键一一对应
 const BACKUP_CONTENT_GROUPS: ReadonlyArray<{ labelKey: string; storageKeys: readonly string[] }> = [
@@ -169,6 +176,26 @@ const getRestoreSuccessMessage = (message: string, missingPermissionOrigins: rea
     ? `${message} ${t("sitePacksPermissionReviewTitle")}`
     : message
 
+// 确认文案中的备份文件名是无空白长标识，单独渲染为等宽数据文本以便核对与断行
+const renderFileNameConfirmMessage = (message: string, fileName: string): React.ReactNode => {
+  const index = message.indexOf(fileName)
+  if (index === -1) return message
+  return (
+    <>
+      {message.slice(0, index)}
+      <span className="gh-dialog-file-name">{fileName}</span>
+      {message.slice(index + fileName.length)}
+    </>
+  )
+}
+
+const WEBDAV_CONFIG_STORE: WebDAVConfigStore = {
+  getConfig: () => getSettingsState().webdav,
+  saveConfig: (webdav) => useSettingsStore.getState().setSettings({ webdav }),
+}
+
+const getBackupWebDAVSyncManager = () => getWebDAVSyncManager(WEBDAV_CONFIG_STORE)
+
 // ==================== 远程备份列表模态框 ====================
 const RemoteBackupModal: React.FC<{
   onClose: () => void
@@ -179,7 +206,7 @@ const RemoteBackupModal: React.FC<{
   const [confirmConfig, setConfirmConfig] = useState<{
     show: boolean
     title: string
-    message: string
+    message: React.ReactNode
     confirmText?: string
     danger?: boolean
     onConfirm: () => void
@@ -193,8 +220,8 @@ const RemoteBackupModal: React.FC<{
   const loadBackups = async () => {
     setLoading(true)
     try {
-      const manager = getWebDAVSyncManager()
-      const files = await manager.getBackupList()
+      const manager = getBackupWebDAVSyncManager()
+      const files = await manager.getBackupList(Infinity)
       setBackups(files)
     } catch (e) {
       showDomToast(t("loadFailed") + ": " + String(e))
@@ -211,14 +238,17 @@ const RemoteBackupModal: React.FC<{
     setConfirmConfig({
       show: true,
       title: t("restore"),
-      message: t("backupRestoreConfirmMsg", { name: file.name }),
+      message: renderFileNameConfirmMessage(
+        t("backupRestoreConfirmMsg", { name: file.name }),
+        file.name,
+      ),
       confirmText: t("restore"),
       danger: true,
       onConfirm: async () => {
         setConfirmConfig((prev) => ({ ...prev, show: false }))
         try {
           setLoading(true)
-          const manager = getWebDAVSyncManager()
+          const manager = getBackupWebDAVSyncManager()
           const result = await manager.download(file.name)
           if (result.success) {
             const missingPermissionOrigins = await notifyRestoreContexts()
@@ -245,14 +275,17 @@ const RemoteBackupModal: React.FC<{
     setConfirmConfig({
       show: true,
       title: t("delete"),
-      message: t("backupDeleteCloudConfirmMsg", { name: file.name }),
+      message: renderFileNameConfirmMessage(
+        t("backupDeleteCloudConfirmMsg", { name: file.name }),
+        file.name,
+      ),
       confirmText: t("delete"),
       danger: true,
       onConfirm: async () => {
         setConfirmConfig((prev) => ({ ...prev, show: false }))
         try {
           setLoading(true)
-          const manager = getWebDAVSyncManager()
+          const manager = getBackupWebDAVSyncManager()
           const result = await manager.deleteFile(file.name)
           if (result.success) {
             showDomToast(t("deleteSuccess"))
@@ -389,19 +422,50 @@ const BackupPage: React.FC<BackupPageProps> = ({ initialTab, onNavigate: _onNavi
 
   // WebDAV 本地表单状态（与 Store 解耦，仅点击保存时同步）
   const [webdavForm, setWebdavForm] = useState<WebDAVFormState>({
+    enabled: false,
+    syncMode: "manual",
+    syncInterval: 1440,
     url: "",
     username: "",
     password: "",
     remoteDir: "ophel",
     provider: "custom",
   })
+  const [webdavStatus, setWebdavStatus] = useState<WebDAVStatus | null>(null)
+  const [webdavStatusLoadFailed, setWebdavStatusLoadFailed] = useState(false)
   const [isPasswordVisible, setIsPasswordVisible] = useState(false)
   const [webdavBusyAction, setWebdavBusyAction] = useState<WebDAVAction | null>(null)
   // 同步锁：按钮禁用状态渲染出来之前的连点也只放行一次
   const webdavBusyRef = useRef(false)
   const webdavFieldId = useId()
 
-  // 初始化表单
+  useEffect(
+    () =>
+      subscribeWebDAVStatus(
+        platform.storage,
+        (status) => {
+          setWebdavStatus(status)
+          setWebdavStatusLoadFailed(false)
+        },
+        (error) => {
+          console.error("[WebDAV] Failed to load backup status:", error)
+          setWebdavStatusLoadFailed(true)
+        },
+      ),
+    [],
+  )
+
+  const savedWebDAVFormRef = useRef("")
+
+  useEffect(
+    () =>
+      platform.storage.watch("settings", () => {
+        if (platform.type === "userscript") void useSettingsStore.persist.rehydrate()
+      }),
+    [],
+  )
+
+  // Status updates must not discard unsaved connection fields.
   useEffect(() => {
     if (settings?.webdav) {
       const webdav = settings.webdav
@@ -410,11 +474,21 @@ const BackupPage: React.FC<BackupPageProps> = ({ initialTab, onNavigate: _onNavi
         : webdav.url
           ? detectProviderFromUrl(webdav.url)
           : "custom"
-      setWebdavForm((prev) => ({
-        ...prev,
-        ...webdav,
+      const nextForm: WebDAVFormState = {
+        url: webdav.url,
+        username: webdav.username,
+        password: webdav.password,
+        remoteDir: webdav.remoteDir,
+        enabled: webdav.enabled && webdav.syncMode === "auto",
+        syncMode: webdav.enabled && webdav.syncMode === "auto" ? "auto" : "manual",
+        syncInterval: normalizeWebDAVInterval(webdav.syncInterval),
         provider: resolvedProvider,
-      }))
+      }
+      const savedForm = JSON.stringify(nextForm)
+      if (savedWebDAVFormRef.current !== savedForm) {
+        savedWebDAVFormRef.current = savedForm
+        setWebdavForm(nextForm)
+      }
     }
   }, [settings?.webdav])
 
@@ -592,7 +666,11 @@ const BackupPage: React.FC<BackupPageProps> = ({ initialTab, onNavigate: _onNavi
     usePromptChainsStore.getState().setChains(getDefaultPromptChains())
     useFoldersStore.setState({ folders: DEFAULT_FOLDERS })
     useTagsStore.setState({ tags: [] })
-    useConversationsStore.setState({ conversations: {}, lastUsedFolderId: "inbox" })
+    useConversationsStore.setState({
+      conversations: {},
+      lastUsedFolderId: "inbox",
+      initialSyncStates: {},
+    })
     useReadingHistoryStore.setState({ history: {}, lastCleanupRun: 0 })
     useBookmarkStore.getState().clearAllBookmarks()
     useClaudeSessionKeysStore.setState({ keys: [], currentKeyId: "" })
@@ -744,19 +822,18 @@ const BackupPage: React.FC<BackupPageProps> = ({ initialTab, onNavigate: _onNavi
   }
 
   const handleSaveConfig = () => {
-    const baseWebdav = settings.webdav ?? DEFAULT_SETTINGS.webdav
-    setSettings({
-      webdav: {
-        ...baseWebdav,
-        ...webdavForm,
-      },
-    })
-    showDomToast(t("saveSuccess"))
+    const save = async () => {
+      const baseWebdav = useSettingsStore.getState().settings.webdav ?? DEFAULT_SETTINGS.webdav
+      setSettings({ webdav: { ...baseWebdav, ...webdavForm } })
+      showDomToast(t("saveSuccess"))
+    }
+    if (webdavForm.enabled) runWebDAVAction("save", save)
+    else void save()
   }
 
   const handleTestConnection = () =>
     runWebDAVAction("test", async () => {
-      const manager = getWebDAVSyncManager()
+      const manager = getBackupWebDAVSyncManager()
       await manager.setConfig(webdavForm, false)
 
       // 管理器按失败原因选好 messageKey（认证失败有专属文案），其余失败的文案带 {detail}
@@ -766,7 +843,7 @@ const BackupPage: React.FC<BackupPageProps> = ({ initialTab, onNavigate: _onNavi
 
   const handleUpload = () =>
     runWebDAVAction("upload", async () => {
-      const manager = getWebDAVSyncManager()
+      const manager = getBackupWebDAVSyncManager()
       await manager.setConfig(webdavForm, false)
 
       const res = await manager.upload()
@@ -775,7 +852,7 @@ const BackupPage: React.FC<BackupPageProps> = ({ initialTab, onNavigate: _onNavi
 
   const handleOpenRestore = () =>
     runWebDAVAction("restore", async () => {
-      const manager = getWebDAVSyncManager()
+      const manager = getBackupWebDAVSyncManager()
       await manager.setConfig(webdavForm, false)
       setShowRemoteBackups(true)
     })
@@ -789,7 +866,9 @@ const BackupPage: React.FC<BackupPageProps> = ({ initialTab, onNavigate: _onNavi
       webdavForm.username !== base.username ||
       webdavForm.password !== base.password ||
       webdavForm.remoteDir !== base.remoteDir ||
-      webdavForm.provider !== normalizedBaseProvider
+      webdavForm.provider !== normalizedBaseProvider ||
+      webdavForm.enabled !== (base.enabled && base.syncMode === "auto") ||
+      webdavForm.syncInterval !== normalizeWebDAVInterval(base.syncInterval)
     )
   })()
 
@@ -800,7 +879,15 @@ const BackupPage: React.FC<BackupPageProps> = ({ initialTab, onNavigate: _onNavi
     value: preset.id,
     label: t(preset.labelKey),
   }))
-  const lastSyncTime = settings.webdav?.lastSyncTime
+  let webdavStatusText = t("webdavNeverSynced")
+  if (webdavStatusLoadFailed) webdavStatusText = t("loadFailed")
+  else if (!webdavStatus) webdavStatusText = t("loading")
+  else if (webdavStatus.lastSyncStatus === "failed") webdavStatusText = t("webdavBackupFailed")
+  else if (webdavStatus.lastSyncStatus === "syncing") webdavStatusText = t("webdavUploading")
+  else if (webdavStatus.lastSyncTime)
+    webdavStatusText = t("webdavLastSync", {
+      time: formatDateTime(webdavStatus.lastSyncTime, getCurrentLocale()),
+    })
 
   const handleProviderChange = (value: string) => {
     const provider = value as WebDAVProvider
@@ -1138,13 +1225,49 @@ const BackupPage: React.FC<BackupPageProps> = ({ initialTab, onNavigate: _onNavi
             </div>
           </div>
 
+          <ToggleRow
+            label={t("webdavAutoBackup")}
+            description={t("webdavAutoBackupDesc")}
+            ariaLabel={t("webdavAutoBackup")}
+            checked={webdavForm.enabled}
+            onChange={() =>
+              setWebdavForm((form) => ({
+                ...form,
+                enabled: !form.enabled,
+                syncMode: form.enabled ? "manual" : "auto",
+              }))
+            }
+            disabled={isWebDAVBusy}
+            settingId="backup-webdav-auto"
+          />
+          {webdavForm.enabled && (
+            <SettingRow label={t("webdavAutoBackupInterval")} settingId="backup-webdav-interval">
+              <SelectDropdown
+                className="settings-select-dropdown"
+                buttonClassName="settings-select"
+                ariaLabel={t("webdavAutoBackupInterval")}
+                value={String(webdavForm.syncInterval)}
+                options={WEBDAV_BACKUP_INTERVALS.map((minutes) => ({
+                  value: String(minutes),
+                  label:
+                    minutes === 60
+                      ? t("webdavAutoBackupHourly")
+                      : t("webdavAutoBackupHours", { hours: minutes / 60 }),
+                }))}
+                onChange={(value) =>
+                  setWebdavForm((form) => ({ ...form, syncInterval: Number(value) }))
+                }
+                disabled={isWebDAVBusy}
+              />
+            </SettingRow>
+          )}
+          {platform.type === "userscript" && (
+            <p className="settings-backup-field-hint">{t("webdavAutoBackupUserscriptHint")}</p>
+          )}
+
           <div className="settings-backup-sync-status">
             <TimeIcon size={14} />
-            <span>
-              {lastSyncTime
-                ? t("webdavLastSync", { time: formatDateTime(lastSyncTime, getCurrentLocale()) })
-                : t("webdavNeverSynced")}
-            </span>
+            <span>{webdavStatusText}</span>
           </div>
 
           {/* 操作按钮行 */}
@@ -1163,6 +1286,7 @@ const BackupPage: React.FC<BackupPageProps> = ({ initialTab, onNavigate: _onNavi
                 <button
                   type="button"
                   className={`settings-btn ${isWebDAVUnsaved ? "settings-btn-primary" : "settings-btn-secondary"}`}
+                  disabled={isWebDAVBusy}
                   onClick={handleSaveConfig}>
                   <SaveIcon size={16} /> {t("saveConfig")}
                 </button>

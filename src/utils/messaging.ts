@@ -1,3 +1,4 @@
+import type { WebDAVAction, WebDAVConfig } from "~types/webdav"
 import type { NetworkMonitorRequestBodyRule } from "~adapters/base"
 import type { RemoteConfigCheckResult, RemoteConfigState } from "~core/remote-config-types"
 import type { SitePackOriginBinding } from "~core/site-pack-origin-bindings"
@@ -34,6 +35,8 @@ export const MSG_PROXY_FETCH = "PROXY_FETCH"
 
 export interface ProxyFetchPayload {
   url: string
+  /** 多候选 URL 探测场景：单次候选失败属预期分支，由调用方统一收口，不在后台刷 console.error */
+  silentError?: boolean
 }
 
 export interface ProxyFetchMessage extends ProxyFetchPayload {
@@ -45,6 +48,7 @@ export const MSG_CHECK_REMOTE_CONFIG = "CHECK_REMOTE_CONFIG"
 export interface CheckRemoteConfigPayload {
   force?: boolean
   sources?: string[]
+  silent?: boolean
 }
 
 export interface CheckRemoteConfigMessage extends CheckRemoteConfigPayload {
@@ -127,6 +131,14 @@ export interface ReapplyRemoteConfigSiteMessage extends ReapplyRemoteConfigSiteP
   type: typeof MSG_REAPPLY_REMOTE_CONFIG_SITE
 }
 
+export const MSG_WEBDAV_ACTION = "WEBDAV_ACTION"
+export interface WebDAVActionMessage {
+  type: typeof MSG_WEBDAV_ACTION
+  action: WebDAVAction
+  config: WebDAVConfig
+  fileName?: string
+}
+
 // WebDAV 代理请求（绕过 CORS）
 export const MSG_WEBDAV_REQUEST = "WEBDAV_REQUEST"
 
@@ -182,6 +194,15 @@ export interface RequestPermissionsPayload {
 
 export interface RequestPermissionsMessage extends RequestPermissionsPayload {
   type: typeof MSG_REQUEST_PERMISSIONS
+}
+
+// 权限请求页回传结果（供单窗口浏览器结束等待，不依赖 windows.onRemoved）
+export const MSG_PERMISSION_REQUEST_RESULT = "PERMISSION_REQUEST_RESULT"
+
+export interface PermissionRequestResultMessage {
+  type: typeof MSG_PERMISSION_REQUEST_RESULT
+  requestId: string
+  granted: boolean
 }
 
 export interface BasicBackgroundResponse {
@@ -350,9 +371,11 @@ export type ExtensionMessage =
   | ResetRemoteConfigSiteMessage
   | ReapplyRemoteConfigSiteMessage
   | WebDAVRequestMessage
+  | WebDAVActionMessage
   | CheckPermissionMessage
   | CheckPermissionsMessage
   | RequestPermissionsMessage
+  | PermissionRequestResultMessage
   | EnsureSitePackOriginsMessage
   | EnsureSitePackBindingOriginMessage
   | ReconcileSitePackRegistrationsMessage
@@ -412,6 +435,7 @@ interface BackgroundResponseMap {
   [MSG_CHECK_PERMISSION]: PermissionCheckResponse
   [MSG_CHECK_PERMISSIONS]: PermissionCheckResponse
   [MSG_REQUEST_PERMISSIONS]: BasicBackgroundResponse
+  [MSG_PERMISSION_REQUEST_RESULT]: BasicBackgroundResponse
   [MSG_ENSURE_SITE_PACK_ORIGINS]: EnsureSitePackOriginsResponse
   [MSG_ENSURE_SITE_PACK_BINDING_ORIGIN]: EnsureSitePackBindingOriginResponse
   [MSG_RECONCILE_SITE_PACK_REGISTRATIONS]: ReconcileSitePackRegistrationsResponse

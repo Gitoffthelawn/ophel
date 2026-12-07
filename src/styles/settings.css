@@ -1030,6 +1030,127 @@ html[data-theme="dark"] .platform-icon-dark-invert {
   margin-bottom: 16px;
 }
 
+/* ==================== 卡片高级选项折叠区 ==================== */
+
+/* 低频设置项收进卡片底部的原生 details 折叠区，只分层不改行为；
+   全局搜索定位时由 scrollWithinSettingsContent 自动展开闭合的 details 祖先 */
+.settings-card-advanced {
+  margin-top: 4px;
+  border-radius: 10px;
+  transition: background-color 0.2s ease;
+}
+
+/* 展开时整组（标题行 + 设置行）共享一层主色浅底，读作一个整体；
+   标题行用负边距抵消容器内边距，开合瞬间文字位置不动，只有底色与内容出现 */
+.settings-card-advanced[open] {
+  padding: 4px 12px 8px;
+  background: color-mix(in srgb, var(--gh-primary, #4285f4) 5%, transparent);
+}
+
+.settings-card-advanced-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.settings-card-advanced-summary::-webkit-details-marker {
+  display: none;
+}
+
+.settings-card-advanced[open] > .settings-card-advanced-summary {
+  margin: -4px -12px 0;
+  padding: 14px 12px 10px;
+}
+
+.settings-card-advanced-summary:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--gh-primary, #4285f4) 42%, transparent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* 与面板手风琴一致的圆形指示片：收起时 Chevron 指向右，展开时指向下 */
+.settings-card-advanced-disclosure {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--gh-border, #e5e7eb) 82%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--gh-bg, #ffffff) 88%, var(--gh-primary, #4285f4) 8%);
+  color: var(--gh-text-secondary, #9ca3af);
+  flex: 0 0 auto;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.settings-card-advanced-summary:hover .settings-card-advanced-disclosure,
+.settings-card-advanced[open] .settings-card-advanced-disclosure {
+  border-color: color-mix(in srgb, var(--gh-primary, #4285f4) 45%, transparent);
+  color: var(--gh-primary, #4285f4);
+}
+
+.settings-card-advanced[open] .settings-card-advanced-disclosure {
+  background: color-mix(in srgb, var(--gh-primary, #4285f4) 12%, transparent);
+}
+
+.settings-card-advanced-icon {
+  width: 12px;
+  height: 12px;
+  color: currentColor;
+  transform: rotate(-90deg);
+  transition: transform 0.18s ease;
+}
+
+.settings-card-advanced[open] .settings-card-advanced-icon {
+  transform: rotate(0deg);
+}
+
+.settings-card-advanced-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--gh-text-secondary, #6b7280);
+  transition: color 0.15s ease;
+}
+
+.settings-card-advanced-summary:hover .settings-card-advanced-label,
+.settings-card-advanced[open] .settings-card-advanced-label {
+  color: var(--gh-text, #374151);
+}
+
+/* 展开区与标题行之间用一道细分隔线收束，行内容相对标题缩进一档表达从属 */
+.settings-card-advanced-body {
+  padding-top: 2px;
+  border-top: 1px solid color-mix(in srgb, var(--gh-border, #e5e7eb) 72%, transparent);
+  /* 展开反馈复用面板手风琴的入场曲线 */
+  animation: settings-accordion-reveal 0.18s ease;
+}
+
+.settings-card-advanced-body > .settings-row:first-child {
+  padding-top: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-card-advanced,
+  .settings-card-advanced-summary,
+  .settings-card-advanced-disclosure,
+  .settings-card-advanced-icon,
+  .settings-card-advanced-label {
+    transition: none;
+  }
+
+  .settings-card-advanced-body {
+    animation: none;
+  }
+}
+
 .gh-switch-input:focus-visible + .gh-switch-track {
   outline: 2px solid color-mix(in srgb, var(--gh-primary, #4285f4) 48%, transparent);
   outline-offset: 2px;
@@ -1245,7 +1366,6 @@ html[data-theme="dark"] .platform-icon-dark-invert {
 
 .settings-pack-page {
   width: 100%;
-  max-width: 960px;
 }
 
 .settings-pack-toolbar {
@@ -1338,17 +1458,82 @@ html[data-theme="dark"] .platform-icon-dark-invert {
   flex-direction: column;
   gap: 8px;
   min-width: 0;
+  flex: 1;
 }
 
-.settings-pack-notice-body > strong {
+.settings-pack-notice-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.settings-pack-notice-body > strong,
+.settings-pack-notice-header > strong {
   font-size: 13px;
   font-weight: 600;
+}
+
+.settings-pack-notice-header > strong {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.settings-pack-notice-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--gh-text-secondary, #6b7280);
 }
 
 .settings-pack-notice-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.settings-pack-notice-dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: -6px -6px 0 0;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--gh-text-secondary, #6b7280);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.settings-pack-notice-dismiss:hover {
+  background: color-mix(in srgb, var(--gh-text, #1f2937) 8%, transparent);
+  color: var(--gh-text, #1f2937);
+}
+
+.settings-pack-notice-dismiss:active {
+  transform: scale(0.95);
+}
+
+.settings-pack-notice-dismiss:focus-visible {
+  outline: 2px solid var(--gh-primary, #4285f4);
+  outline-offset: 2px;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .settings-pack-notice-dismiss {
+    width: 44px;
+    height: 44px;
+    margin: -10px -10px 0 0;
+  }
 }
 
 .settings-pack-inline-error {
@@ -2564,6 +2749,37 @@ html[data-theme="dark"] .platform-icon-dark-invert {
   /* 设置内容区会把 thin/scrollbar-color 继承下来，先复位以免 Chromium 改用原生滚动条 */
   scrollbar-width: auto;
   scrollbar-color: auto;
+}
+
+/* 公共下拉菜单的分区标题：吸顶 + 发丝分隔线，列表滚动时分组结构保持可读 */
+.gh-select-dropdown-menu-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+  color: var(--gh-text-secondary, #6b7280);
+  background: var(--gh-bg, #ffffff);
+  border-bottom: 1px solid var(--gh-border, #e5e7eb);
+  user-select: none;
+}
+
+.gh-select-dropdown-menu-header > svg {
+  flex-shrink: 0;
+  color: var(--gh-primary, #4285f4);
+}
+
+.gh-select-dropdown-menu-header > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Firefox 不支持 ::-webkit-scrollbar，只在这里启用标准细滚动条 */
@@ -4169,6 +4385,70 @@ html[data-theme="dark"] .about-slogan-badge {
   font-size: 14px;
   color: var(--gh-text-secondary);
   line-height: 1.65;
+}
+
+.about-hero-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.about-release-notes-btn {
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 7px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--gh-primary, #4285f4) 24%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--gh-primary, #4285f4) 8%, transparent);
+  color: var(--gh-primary-text, var(--gh-primary, #4285f4));
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+
+.about-release-notes-btn:hover,
+.about-release-notes-btn:focus-visible {
+  background: color-mix(in srgb, var(--gh-primary, #4285f4) 14%, transparent);
+}
+
+.about-release-notes-btn:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--gh-primary, #4285f4) 42%, transparent);
+  outline-offset: 2px;
+}
+
+/* 关于页“查看更新日志”按钮上的未读红点 */
+.about-release-notes-unread {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--gh-danger, #ef4444);
+  /* keyframes 复用本文件定义的 gh-unread-dot-pulse */
+  animation: gh-unread-dot-pulse 2s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-release-notes-unread {
+    animation: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .about-hero-heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .about-release-notes-btn {
+    width: 100%;
+  }
 }
 
 .about-platforms-card {
@@ -6254,10 +6534,96 @@ html[data-theme="dark"] .about-privacy-banner {
   margin-bottom: 20px;
 }
 
-.settings-perm-item-label {
+.settings-perm-item {
   display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  column-gap: 16px;
+  row-gap: 10px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--gh-border, #f3f4f6);
+}
+
+.settings-perm-item:first-child {
+  padding-top: 0;
+}
+
+.settings-perm-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+/* 主信息区以标题行（图标+标题+标签）的自然宽度作为弹性基准：
+   放得下时与右侧操作区同行且顶对齐，放不下时操作区自然折到说明下方，
+   说明靠 width: 0 + min-width: 100% 不撑大基准却始终铺满最终列宽 */
+.settings-perm-item-body {
+  flex: 1 1 max-content;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.settings-perm-item-label {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: nowrap;
+  gap: 8px;
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.settings-perm-item-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--gh-text, #374151);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.settings-perm-item-desc {
+  width: 0;
+  min-width: 100%;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--gh-text-secondary, #6b7280);
+}
+
+.settings-perm-recommended-badge {
+  --perm-recommended-accent: #e06a43;
+  --perm-recommended-text: #c24d27;
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid color-mix(in srgb, var(--perm-recommended-accent) 30%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--perm-recommended-accent) 13%, transparent);
+  color: var(--perm-recommended-text);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Options 页与 Shadow DOM 深色模式拆条声明，避免与文档选择器混写影响 Firefox */
+html[data-theme="dark"] .settings-perm-recommended-badge {
+  --perm-recommended-accent: #e57a54;
+  --perm-recommended-text: #f3a483;
+  border-color: color-mix(in srgb, var(--perm-recommended-accent) 34%, transparent);
+  background: color-mix(in srgb, var(--perm-recommended-accent) 18%, transparent);
+}
+
+:host([data-theme="dark"]) .settings-perm-recommended-badge {
+  --perm-recommended-accent: #e57a54;
+  --perm-recommended-text: #f3a483;
+  border-color: color-mix(in srgb, var(--perm-recommended-accent) 34%, transparent);
+  background: color-mix(in srgb, var(--perm-recommended-accent) 18%, transparent);
 }
 
 .settings-perm-icon {
@@ -6276,7 +6642,16 @@ html[data-theme="dark"] .about-privacy-banner {
   display: flex;
   gap: 8px;
   align-items: center;
+  justify-content: flex-end;
   flex-wrap: wrap;
+  flex-shrink: 0;
+  margin-left: auto;
+  min-height: 30px;
+}
+
+.settings-perm-actions .settings-btn {
+  padding: 6px 12px;
+  font-size: 13px;
 }
 
 .settings-status-badge {
@@ -6321,7 +6696,7 @@ html[data-theme="dark"] .about-privacy-banner {
 
 .perm-request-content {
   width: 100%;
-  max-width: 320px;
+  max-width: 440px;
   text-align: center;
 }
 
@@ -6330,6 +6705,49 @@ html[data-theme="dark"] .about-privacy-banner {
   flex-wrap: wrap;
   gap: 12px;
   justify-content: center;
+}
+
+.perm-request-upgrade {
+  margin-top: 20px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--gh-primary, #4285f4) 22%, var(--gh-border, #e5e7eb));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--gh-primary, #4285f4) 5%, var(--gh-bg-secondary, #f9fafb));
+  text-align: center;
+}
+
+.perm-request-upgrade-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin-bottom: 6px;
+  min-width: 0;
+}
+
+.perm-request-upgrade-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gh-text, #1f2937);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.perm-request-upgrade-desc {
+  margin: 0 0 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--gh-text-secondary, #6b7280);
+}
+
+.perm-request-upgrade-note {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--gh-text-danger, #ef4444);
 }
 
 .perm-request-origin {
@@ -6946,4 +7364,13 @@ html[data-theme="dark"] .about-sponsor-qr-alipay:hover {
   margin-top: 16px;
   font-size: 12px;
   color: var(--gh-text-secondary, #6b7280);
+}
+
+/* Shadow DOM 主题过渡窗口内同步冻结设置弹窗内过渡与暂停循环动画，兼容 Firefox（不使用 :host-context） */
+:host([data-gh-vt]),
+:host([data-gh-vt]) *,
+:host([data-gh-vt]) *::before,
+:host([data-gh-vt]) *::after {
+  transition: none !important;
+  animation-play-state: paused !important;
 }

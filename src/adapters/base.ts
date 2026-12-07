@@ -7,11 +7,12 @@
 import type { MarkdownFixerConfig } from "~core/markdown-fixer"
 import { isBuiltinSiteId } from "~constants/defaults"
 import { extractConversationTitleFromDocumentTitle } from "~utils/conversation-title"
+import { loadConversationList } from "~utils/conversation-list-loader"
 import { DOMToolkit } from "~utils/dom-toolkit"
 import { createExportAssetCollector, type ExportAssetCollector } from "~utils/export-assets"
 import type { ExportBundle, ExportFormat, ExportMessage } from "~utils/exporter"
 import { t } from "~utils/i18n"
-import { createSiteInstanceKey } from "~utils/site-identity"
+import { createSiteInstanceKey, isMultiHostBuiltinSite } from "~utils/site-identity"
 import type { ExportPackaging } from "~utils/storage"
 import type { VirtualOutlinePositionSnapshot } from "~utils/virtual-outline-position"
 
@@ -57,6 +58,13 @@ export interface ConversationInfo {
   isActive?: boolean
   isPinned?: boolean
   cid?: string
+}
+
+export interface ConversationLoadOptions {
+  signal?: AbortSignal
+  onProgress?: (items: ConversationInfo[]) => void
+  readyTimeoutMs?: number
+  onNavigation?: (url: string) => void
 }
 
 export interface ConversationDeleteTarget {
@@ -148,6 +156,12 @@ export interface ConversationObserverConfig {
   getTitleElement: (el: Element) => Element | null
 }
 
+export interface UserQueryEnhanceResult {
+  enhanced: boolean
+  needsMath?: boolean
+  needsCodeCopy?: boolean
+}
+
 export interface AnchorData {
   type: "selector" | "index" | "virtual-row"
   selector?: string
@@ -166,6 +180,11 @@ export interface FormulaCopySource {
   latex?: string
   mathml?: string
   isBlock?: boolean
+}
+
+export interface TableCopyTarget {
+  container: HTMLElement
+  getRows: () => HTMLTableRowElement[]
 }
 
 export interface ZenModeStyleRule {
@@ -407,19 +426,19 @@ function resolveAssistantMermaidBlockElement(candidate: HTMLElement): HTMLElemen
   return candidate
 }
 
+export const ASSISTANT_MERMAID_CODE_BLOCK_SELECTOR =
+  "code-block, ms-code-block, pre, pre code, [data-language], [data-test-language], [data-test-id='code-content'], .cm-content, #code-block-viewer"
+
 export function findAssistantMermaidBlocks(
   root: ParentNode,
   shadow = false,
 ): AssistantMermaidBlock[] {
   const candidates =
-    (DOMToolkit.query(
-      "code-block, ms-code-block, pre, pre code, [data-language], [data-test-language], [data-test-id='code-content'], .cm-content, #code-block-viewer",
-      {
-        parent: root as Node,
-        all: true,
-        shadow,
-      },
-    ) as Element[]) || []
+    (DOMToolkit.query(ASSISTANT_MERMAID_CODE_BLOCK_SELECTOR, {
+      parent: root as Node,
+      all: true,
+      shadow,
+    }) as Element[]) || []
 
   const seen = new Set<HTMLElement>()
   const blocks: AssistantMermaidBlock[] = []
@@ -463,13 +482,21 @@ export abstract class SiteAdapter {
   /** 返回适配器/站点包标识符（用于能力、行为与更新身份） */
   abstract getSiteId(): string
 
-  /** 返回当前站点实例的数据分区键；内置站点保持与 siteId 相同。 */
+  /** 返回当前站点实例的数据分区键；单 host 内置站点与 siteId 相同，多 host 站点按 origin 分区。 */
   getSiteInstanceKey(): string {
     const origin = typeof window !== "undefined" ? window.location.origin : undefined
     return createSiteInstanceKey(this.getSiteId(), origin)
   }
 
-  /** 当前实例是否能安全接管旧版仅按 siteId 保存的数据。 */
+  /**
+   * 站点设置的存储键。设置按站点共享、不按域名隔离：多 host 内置站点
+   * （kimi/doubao/zai）沿用裸 siteId，其余站点与数据分区键一致。
+   */
+  getSiteSettingsKey(): string {
+    return isMultiHostBuiltinSite(this.getSiteId()) ? this.getSiteId() : this.getSiteInstanceKey()
+  }
+
+  /** 当前实例是否能安全接管旧版仅按 siteId 保存的数据；多 host 内置站点不接管。 */
   canClaimLegacySiteData(): boolean {
     return this.getSiteInstanceKey() === this.getSiteId()
   }
@@ -510,6 +537,10 @@ export abstract class SiteAdapter {
   /** 当前站点是否支持从页面 DOM 稳定提取公式源码 */
   supportsFormulaCopy(): boolean {
     return true
+  }
+
+  getTableCopyTarget(_table: HTMLTableElement): TableCopyTarget | null {
+    return null
   }
 
   // ==================== 对话相关 ====================
@@ -558,9 +589,15 @@ export abstract class SiteAdapter {
    * 不使用 DOMToolkit 缓存，避免路由切换后读到残留的命中元素。
    */
   hasUserMessagesInDom(): boolean {
+    return Boolean(this.getFirstUserMessageElement())
+  }
+
+  /** 首个用户消息节点（不走缓存，保证路由切换后读到的是当前 DOM） */
+  protected getFirstUserMessageElement(): Element | null {
     const selector = this.getUserQuerySelector()
-    if (!selector) return false
-    return Boolean(DOMToolkit.query(selector, { shadow: this.usesShadowDOM(), useCache: false }))
+    if (!selector) return null
+    const found = DOMToolkit.query(selector, { shadow: this.usesShadowDOM(), useCache: false })
+    return found && !Array.isArray(found) ? found : null
   }
 
   /**
@@ -598,22 +635,28 @@ export abstract class SiteAdapter {
   }
 
   /**
-   * 获取当前团队 ID（用于对话隔离）
-   * 仅在支持多团队的站点（如 Gemini Enterprise）中实现
-   * @returns 团队 ID 或 null（无团队/默认团队）
+   * 获取当前账号/团队 ID（用于对话隔离）。
+   * undefined 表示身份尚未就绪；null 表示无需账号隔离，不必等待身份。
    */
-  getCurrentCid(): string | null {
+  getCurrentCid(): string | null | undefined {
     return null
+  }
+
+  /**
+   * 旧版 cid 数据源的值，仅在 cid 取数口径发生过变更的站点实现（如 ChatGPT）。
+   * 用于识别存量对话；旧值可能与新值重合，迁移时还需检查记录的归属版本。
+   */
+  getLegacyCid(): string | null {
+    return null
+  }
+
+  getConversationSyncContext(): string {
+    return JSON.stringify([this.getSiteInstanceKey(), this.getCurrentCid() || ""])
   }
 
   /** 获取侧边栏对话列表 */
   getConversationList(): ConversationInfo[] {
     return []
-  }
-
-  /** 获取已加载的对话数量，用于判断滚动加载是否稳定 */
-  protected getLoadedConversationCount(): number {
-    return this.getConversationList().length
   }
 
   /** 获取当前页面对话的基础元数据 */
@@ -729,40 +772,12 @@ export abstract class SiteAdapter {
     return results
   }
 
-  async loadAllConversations(): Promise<boolean | void> {
-    const container = this.getSidebarScrollContainer()
-    if (!container) return false
-
-    let lastCount = this.getLoadedConversationCount()
-    let lastScrollHeight = container.scrollHeight
-    let stableRounds = 0
-    const maxStableRounds = 4
-    const maxRounds = 40
-    const waitMs = 800
-
-    for (let round = 0; round < maxRounds; round++) {
-      container.scrollTop = container.scrollHeight
-      container.dispatchEvent(new Event("scroll", { bubbles: true }))
-      await new Promise((r) => setTimeout(r, waitMs))
-
-      const currentCount = this.getLoadedConversationCount()
-      const currentScrollHeight = container.scrollHeight
-      const hasProgress = currentCount > lastCount || currentScrollHeight > lastScrollHeight
-
-      if (hasProgress) {
-        lastCount = Math.max(lastCount, currentCount)
-        lastScrollHeight = Math.max(lastScrollHeight, currentScrollHeight)
-        stableRounds = 0
-      } else {
-        stableRounds++
-      }
-
-      if (stableRounds >= maxStableRounds) {
-        return true
-      }
-    }
-
-    return false
+  async loadAllConversations(options: ConversationLoadOptions = {}): Promise<boolean> {
+    return loadConversationList({
+      ...options,
+      getContainer: () => this.getSidebarScrollContainer(),
+      readList: () => this.getConversationList(),
+    })
   }
 
   // ==================== 生成状态检测 ====================
@@ -854,6 +869,38 @@ export abstract class SiteAdapter {
    */
   acceptsSystemThemePreference(): boolean {
     return false
+  }
+
+  /**
+   * 宿主页持久化主题偏好所使用的 Cookie 名称（如 ChatGPT 的 codex_appearance_theme、
+   * Perplexity 的 colorScheme）。返回 null 表示不使用 Cookie 存储主题偏好。
+   */
+  getHostThemeCookieName(): string | null {
+    return null
+  }
+
+  /**
+   * 清理站点适配器为宿主页主题同步挂接的额外观察器或守卫（停用、切换适配器或卸载时调用）。
+   */
+  cleanupHostThemeSync(): void {
+    // 默认无额外资源需要清理
+  }
+
+  /**
+   * 恢复宿主页主题监听时按需重连站点的额外主题守卫（如从隐藏路径返回）。
+   */
+  resumeHostThemeSync(): void {
+    // 默认无额外守卫需要恢复
+  }
+
+  /**
+   * 宿主页主题切换的视觉同步策略：
+   * - "sync"：toggleTheme() 调用返回前已同步完成宿主页 DOM 换肤（默认）
+   * - "event"：依赖 StorageEvent 等由宿主在当前帧/微任务异步更新 DOM（如 Yuanbao）
+   * - "async-ui"：通过模拟点击原生菜单等长耗时异步 UI 流程换肤（如 Gemini Enterprise / ChatGLM）
+   */
+  getThemeTransitionMode(): "sync" | "event" | "async-ui" {
+    return "sync"
   }
 
   /**
@@ -997,8 +1044,8 @@ export abstract class SiteAdapter {
     return element.offsetParent !== null
   }
 
-  /** 清空输入框内容 */
-  clearTextarea(): void {
+  /** 清空输入框；异步实现返回校验结果，既有同步实现保持 void 契约。 */
+  clearTextarea(): void | Promise<boolean> {
     if (this.textarea) {
       if (
         this.textarea instanceof HTMLInputElement ||
@@ -1059,6 +1106,13 @@ export abstract class SiteAdapter {
 
     return null
   }
+
+  /**
+   * 程序化滚动之前的站点级准备钩子（默认无需处理）。
+   * 适用于带有自研阅读位置保持器（如 Kimi 的 v-auto-scroll preserveReadingPosition）的站点：
+   * 滚动前同步派发轻量手势事件以挂起站点的阅读位置回拉，避免程序化跳转后被拉回原位。
+   */
+  prepareProgrammaticScroll(_container: HTMLElement): void {}
 
   /**
    * 程序化去顶部之前的站点级准备钩子（默认无需处理）。
@@ -1396,6 +1450,14 @@ export abstract class SiteAdapter {
   }
 
   /**
+   * 可选的增量原地增强扩展点（例如 Claude 保留已渲染块、仅升级未渲染 <p>）。
+   * 返回 null 表示使用标准 extractUserQueryMarkdown + replaceUserQueryContent 管线。
+   */
+  enhanceUserQueryElement(_element: Element): UserQueryEnhanceResult | null {
+    return null
+  }
+
+  /**
    * 将渲染后的 HTML 替换到用户提问元素中
    * 子类可重写以处理特殊的 DOM 结构
    * @returns 是否成功替换
@@ -1548,6 +1610,15 @@ export abstract class SiteAdapter {
    */
   getInlineBookmarkItems(): OutlineItem[] {
     return this.extractOutline(6, true, false).filter((item) => item.element?.isConnected)
+  }
+
+  /**
+   * 返回页内收藏图标的站点级补充样式（可选）。
+   * 用于处理单站布局冲突（如避让站点原生悬浮操作栏），
+   * 由 InlineBookmarkManager 随 scoped 样式一并注入与清理。
+   */
+  getInlineBookmarkStyles(): string | null {
+    return null
   }
 
   supportsOutlineBookmarks(): boolean {
@@ -1845,28 +1916,40 @@ export abstract class SiteAdapter {
     return null
   }
 
-  /** 获取"新对话"按钮的选择器列表 */
-  getNewChatButtonSelectors(): string[] {
-    return []
-  }
-
-  /** 触发站点原生"新对话"入口 */
+  /**
+   * 开始新对话：优先用 pushState + popstate 做 SPA 切换（与对话 tab 的
+   * navigateToConversation 一致），history 不可用时回退整页跳转。
+   */
   startNewConversation(): boolean {
-    const beforeState = this.captureConversationNavigationState()
-    const trigger = this.findVisibleElementBySelectors(this.getNewChatButtonSelectors())
-    if (trigger) {
-      this.simulateClick(trigger)
+    const targetUrl = this.getNewTabUrl()
+    if (!targetUrl) {
+      return false
+    }
 
-      window.setTimeout(() => {
-        if (!this.hasConversationNavigationChanged(beforeState)) {
-          this.navigateToNewConversationUrl()
-        }
-      }, 150)
-
+    let resolvedTargetUrl: string
+    try {
+      resolvedTargetUrl = new URL(targetUrl, window.location.origin).href
+    } catch {
+      window.location.href = targetUrl
       return true
     }
 
-    return this.navigateToNewConversationUrl()
+    if (resolvedTargetUrl === window.location.href) {
+      // 已在新对话落地页（无真实消息）无需处理；同 URL 的临时会话（如 Gemini
+      // 临时对话）isNewConversation 仍为 true，只能整页刷新重置
+      if (this.isNewConversationLanding()) {
+        return true
+      }
+      window.location.href = resolvedTargetUrl
+      return true
+    }
+
+    // pushState 只接受同源 URL，失败时直接整页跳转兜底
+    if (!this.navigateViaHistory(resolvedTargetUrl)) {
+      window.location.href = resolvedTargetUrl
+    }
+
+    return true
   }
 
   /** 获取"停止生成"按钮的选择器列表 */
@@ -2477,6 +2560,10 @@ export abstract class SiteAdapter {
     )
   }
 
+  /**
+   * 整页跳转到新对话 URL。基类的 startNewConversation 已改为 SPA 优先并内联
+   * href 兜底，此方法仅供 DeclarativeAdapter 的"点击新对话按钮"流程作失败兜底。
+   */
   protected navigateToNewConversationUrl(): boolean {
     const targetUrl = this.getNewTabUrl()
     if (!targetUrl) {

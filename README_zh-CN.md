@@ -23,7 +23,7 @@
   
   <sub>👇 Demo: 从“无限滚动的聊天记录”，到“可导航的 AI 文档”</sub>
   
-  <img width="1200" height="675" alt="Image" src="https://github.com/user-attachments/assets/07a69dc7-f87c-4913-bd71-1ede00230c30" />
+  <img width="1280" height="720" alt="ophel-demo-zh-CN" src="https://github.com/user-attachments/assets/5cbc3925-c4f9-47cd-b70c-6a88adc1a9fd" />
   
   <p>
     <strong><em>它让 AI 对话第一次成为可组织的工作流</em></strong><br/>
@@ -83,7 +83,7 @@
 </p>
 
 <p align="center">
-  🌐 <a href="./README.md">English</a> | <strong>简体中文</strong> | <a href="./docs/readmes/README_zh-TW.md">繁體中文</a> | <a href="./docs/readmes/README_ja.md">日本語</a> | <a href="./docs/readmes/README_ko.md">한국어</a> | <a href="./docs/readmes/README_de.md">Deutsch</a> | <a href="./docs/readmes/README_fr.md">Français</a> | <a href="./docs/readmes/README_es.md">Español</a> | <a href="./docs/readmes/README_pt-BR.md">Português</a> | <a href="./docs/readmes/README_ru.md">Русский</a>
+  🌐 <a href="./README.md">English</a> | <strong>简体中文</strong> | <a href="./docs/readmes/README_zh-TW.md">繁體中文</a> | <a href="./docs/readmes/README_ja.md">日本語</a> | <a href="./docs/readmes/README_ko.md">한국어</a> | <a href="./docs/readmes/README_de.md">Deutsch</a> | <a href="./docs/readmes/README_fr.md">Français</a> | <a href="./docs/readmes/README_es.md">Español</a> | <a href="./docs/readmes/README_it.md">Italiano</a> | <a href="./docs/readmes/README_pt-BR.md">Português</a> | <a href="./docs/readmes/README_ru.md">Русский</a>
 </p>
 
 ## ✨ 核心功能
@@ -268,7 +268,7 @@
       <sub><b>Steel Maestro</b></sub>
     </td>
     <td align="center" valign="top" width="14.28%">
-      <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Count%20Basil%7Cko-fi%7C2026-06-29%7C%2420&amp;radius=20&amp;backgroundColor=f1f5f9" width="84px;" alt="Count Basil" /><br />
+      <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Count%20Basil%7Cko-fi%7C2026-07-04%7C%2440&amp;radius=20&amp;backgroundColor=f1f5f9" width="84px;" alt="Count Basil" /><br />
       <sub><b>Count Basil</b></sub>
     </td>
     <td align="center" valign="top" width="14.28%">
@@ -405,7 +405,7 @@ _🌌 开源的璀璨，源于社区中每一颗闪耀的星。_
 <table>
   <tbody>
     <tr>
-      <td align="center" valign="top" width="12.5%"><a href="https://github.com/urzeye"><img src="https://raw.githubusercontent.com/urzeye/ophel/main/docs/media/github/avatar.gif" width="80" height="80" alt="小 i 同学"/></a><br /><a href="https://github.com/urzeye"><sub><b>小 i 同学</b></sub></a><br /><span title="Code">💻</span> <span title="Ideas, Planning, & Feedback">🤔</span> <span title="Infrastructure (Hosting, Build-Tools, etc)">🚇</span></td>
+      <td align="center" valign="top" width="12.5%"><a href="https://github.com/urzeye"><img src="https://avatars.githubusercontent.com/u/20869204?v=4&s=80" width="80" height="80" alt="小 i 同学"/></a><br /><a href="https://github.com/urzeye"><sub><b>小 i 同学</b></sub></a><br /><span title="Code">💻</span> <span title="Ideas, Planning, & Feedback">🤔</span> <span title="Infrastructure (Hosting, Build-Tools, etc)">🚇</span></td>
       <td align="center" valign="top" width="12.5%"><a href="https://github.com/treasuresure"><img src="https://avatars.githubusercontent.com/u/50103468?v=4&s=80" width="80" height="80" alt="treasuresure"/></a><br /><a href="https://github.com/treasuresure"><sub><b>treasuresure</b></sub></a><br /><span title="Design">🎨</span> <span title="Financial">💵</span></td>
       <td align="center" valign="top" width="12.5%"><a href="https://github.com/tjsky"><img src="https://avatars.githubusercontent.com/u/7272911?v=4&s=80" width="80" height="80" alt="去年夏天"/></a><br /><a href="https://github.com/tjsky"><sub><b>去年夏天</b></sub></a><br /><span title="Code">💻</span></td>
       <td align="center" valign="top" width="12.5%"><a href="https://github.com/lanvent"><img src="https://avatars.githubusercontent.com/u/26515464?v=4&s=80" width="80" height="80" alt="Jianglang"/></a><br /><a href="https://github.com/lanvent"><sub><b>Jianglang</b></sub></a><br /><span title="Code">💻</span> <span title="Bug reports">🐛</span></td>
@@ -426,6 +426,7 @@ _🌌 开源的璀璨，源于社区中每一颗闪耀的星。_
     </tr>
     <tr>
       <td align="center" valign="top" width="12.5%"><a href="https://github.com/Piracola"><img src="https://avatars.githubusercontent.com/u/116626041?v=4&s=80" width="80" height="80" alt="Cola"/></a><br /><a href="https://github.com/Piracola"><sub><b>Cola</b></sub></a><br /><span title="Code">💻</span></td>
+      <td align="center" valign="top" width="12.5%"><a href="https://github.com/Silvertraces"><img src="https://avatars.githubusercontent.com/u/75523019?v=4&s=80" width="80" height="80" alt="Silvertraces"/></a><br /><a href="https://github.com/Silvertraces"><sub><b>Silvertraces</b></sub></a><br /><span title="Ideas, Planning, & Feedback">🤔</span></td>
     </tr>
   </tbody>
 </table>

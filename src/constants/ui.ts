@@ -443,6 +443,14 @@ export const SETTING_ID_ROUTE_MAP: Record<string, SettingRoute> = {
     page: NAV_IDS.BACKUP,
     subTab: BACKUP_TAB_IDS.WEBDAV,
   },
+  "backup-webdav-auto": {
+    page: NAV_IDS.BACKUP,
+    subTab: BACKUP_TAB_IDS.WEBDAV,
+  },
+  "backup-webdav-interval": {
+    page: NAV_IDS.BACKUP,
+    subTab: BACKUP_TAB_IDS.WEBDAV,
+  },
   "global-search-matching-card": {
     page: NAV_IDS.FEATURES,
     subTab: FEATURES_TAB_IDS.GLOBAL_SEARCH,
@@ -1632,8 +1640,15 @@ const ADDITIONAL_SETTING_SEARCH_ITEMS: SettingsSearchItem[] = [
       "高级功能权限",
       "高级功能访问权限",
       "所有网站",
+      "强烈推荐",
+      "自动禁用",
+      "免授权",
+      "适配包授权",
       "advanced features access",
       "all websites",
+      "strongly recommended",
+      "auto-disable",
+      "site pack permission",
     ],
   },
   {
@@ -1660,6 +1675,31 @@ const ADDITIONAL_SETTING_SEARCH_ITEMS: SettingsSearchItem[] = [
     settingId: "backup-webdav-dir",
     title: "WebDAV 备份存储目录",
     keywords: ["webdav dir", "directory", "folder", "存储目录", "备份目录", "文件夹"],
+  },
+  {
+    settingId: "backup-webdav-auto",
+    title: "WebDAV 自动备份",
+    keywords: [
+      "webdav auto backup",
+      "automatic backup",
+      "scheduled backup",
+      "自动备份",
+      "定时备份",
+      "计划备份",
+    ],
+  },
+  {
+    settingId: "backup-webdav-interval",
+    title: "WebDAV 备份周期",
+    keywords: [
+      "webdav backup interval",
+      "backup interval",
+      "schedule",
+      "hourly",
+      "备份周期",
+      "备份间隔",
+      "每小时",
+    ],
   },
   {
     settingId: "remote-config-registry-source",
@@ -2451,16 +2491,23 @@ export const SETTINGS_SEARCH_ITEMS: SettingsSearchItem[] = [
   ...ADDITIONAL_SETTING_SEARCH_ITEMS,
 ]
 
-const SETTING_ID_ALIAS_SEARCH_MAP = Object.entries(SETTING_ID_ALIASES).reduce(
-  (collector, [aliasId, targetSettingId]) => {
-    if (!collector[targetSettingId]) {
-      collector[targetSettingId] = []
-    }
-    collector[targetSettingId].push(aliasId)
-    return collector
-  },
-  {} as Record<string, string[]>,
-)
+let settingIdAliasSearchMap: Record<string, string[]> | null = null
+
+export const getSettingIdAliasSearchMap = (): Record<string, string[]> => {
+  if (!settingIdAliasSearchMap) {
+    settingIdAliasSearchMap = Object.entries(SETTING_ID_ALIASES).reduce(
+      (collector, [aliasId, targetSettingId]) => {
+        if (!collector[targetSettingId]) {
+          collector[targetSettingId] = []
+        }
+        collector[targetSettingId].push(aliasId)
+        return collector
+      },
+      {} as Record<string, string[]>,
+    )
+  }
+  return settingIdAliasSearchMap
+}
 
 const normalizeSearchValue = (value: string): string => value.trim().toLowerCase()
 const toSearchTokens = (query: string): string[] =>
@@ -2472,13 +2519,14 @@ const toSearchTokens = (query: string): string[] =>
 export const searchSettingsItems = (query: string, limit?: number): SettingsSearchItem[] => {
   const normalizedQuery = normalizeSearchValue(query)
   const tokens = toSearchTokens(normalizedQuery)
+  const aliasSearchMap = getSettingIdAliasSearchMap()
 
   const scoredItems = SETTINGS_SEARCH_ITEMS.map((item, index) => {
     const normalizedTitle = normalizeSearchValue(item.title)
     const normalizedKeywords = normalizeSearchValue((item.keywords || []).join(" "))
     const normalizedSettingId = normalizeSearchValue(item.settingId)
     const normalizedAliasKeywords = normalizeSearchValue(
-      (SETTING_ID_ALIAS_SEARCH_MAP[item.settingId] || []).join(" "),
+      (aliasSearchMap[item.settingId] || []).join(" "),
     )
     const searchableText = `${normalizedTitle} ${normalizedKeywords} ${normalizedSettingId} ${normalizedAliasKeywords}`
 

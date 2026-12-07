@@ -1,3 +1,10 @@
+import {
+  scheduleWebDAVBackup,
+  runScheduledWebDAVBackup,
+  WEBDAV_BACKUP_ALARM,
+  webdavBackupService,
+} from "~platform/extension/webdav-backup"
+import { fetchWebDAV } from "~platform/extension/webdav"
 import { isSiteMatchPatternOriginPattern } from "~adapters/declarative/match-pattern"
 import { DEFAULT_SHORTCUTS_SETTINGS } from "~constants/shortcuts"
 import {
@@ -14,7 +21,7 @@ import { SITE_PACK_ORIGIN_BINDINGS_STORAGE_KEY } from "~core/site-pack-storage-c
 import { extensionRegistryTransport } from "~platform/extension/registry-transport"
 import { createRuntimeSitePackRegistrationManager } from "~platform/extension/site-pack-registration-runtime"
 import { extensionStorage } from "~platform/extension/storage"
-import { extensionCapabilities } from "~platform/extension/browser-policy"
+import { extensionCapabilities, isMiBrowserBuild } from "~platform/extension/browser-policy"
 import { APP_DISPLAY_NAME } from "~utils/config"
 import {
   MSG_CLEAR_ALL_DATA,
@@ -37,6 +44,7 @@ import {
   MSG_PROXY_FETCH,
   MSG_RECONCILE_SITE_PACK_REGISTRATIONS,
   MSG_REMOVE_LOCAL_REMOTE_CONFIG_PATCH,
+  MSG_PERMISSION_REQUEST_RESULT,
   MSG_REQUEST_PERMISSIONS,
   MSG_RESTORE_DATA,
   MSG_RESET_REMOTE_CONFIG_SITE,
@@ -47,6 +55,7 @@ import {
   MSG_SWITCH_NEXT_CLAUDE_KEY,
   MSG_TEST_CLAUDE_TOKEN,
   MSG_WEBDAV_REQUEST,
+  MSG_WEBDAV_ACTION,
   type ExtensionMessage,
   type RequestPermissionsMessage,
 } from "~utils/messaging"
@@ -72,6 +81,55 @@ const STATIC_OPHEL_TARGET_URLS = Array.from(
     (chrome.runtime.getManifest().content_scripts ?? []).flatMap((script) => script.matches ?? []),
   ),
 )
+
+// 卸载问卷：浏览器在用户移除扩展后自动打开该地址（Chrome/Edge/Firefox 支持，Safari 无效果）。
+// 参数仅携带版本、浏览器、界面语言与安装日期，不含任何用户标识。
+const UNINSTALL_SURVEY_PAGE_URL = "https://ophel.app/uninstall/"
+const INSTALL_DATE_STORAGE_KEY = "installDate"
+
+function detectBrowserName(): string {
+  const ua = navigator.userAgent
+  if (/miuibrowser|xiaomi/i.test(ua)) return "mibrowser"
+  if (/edg\//i.test(ua)) return "edge"
+  if (/firefox\//i.test(ua)) return "firefox"
+  if (/safari\//i.test(ua) && !/chrom(e|ium)\//i.test(ua)) return "safari"
+  return "chrome"
+}
+
+// 首次后台启动时记录安装日期；存量用户从本次升级后的首次启动算起。
+// 返回安装日的 epoch day 供问卷页换算天数：URL 是静态存储的，相对天数会随
+// worker 休眠而过期，安装日期则始终准确。
+async function readInstallEpochDay(): Promise<number> {
+  const now = Date.now()
+  const stored = await localStorage.get<number>(INSTALL_DATE_STORAGE_KEY)
+  if (typeof stored === "number" && stored > 0 && stored <= now) {
+    return Math.floor(stored / 86_400_000)
+  }
+  await localStorage.set(INSTALL_DATE_STORAGE_KEY, now)
+  return Math.floor(now / 86_400_000)
+}
+
+async function buildUninstallSurveyUrl(): Promise<string> {
+  const params = new URLSearchParams({
+    v: chrome.runtime.getManifest().version,
+    b: detectBrowserName(),
+    l: chrome.i18n?.getUILanguage?.() || "en",
+  })
+  try {
+    params.set("i", String(await readInstallEpochDay()))
+  } catch (error) {
+    console.warn("[Ophel] Failed to read install date for uninstall survey:", error)
+  }
+  return `${UNINSTALL_SURVEY_PAGE_URL}?${params.toString()}`
+}
+
+if (extensionCapabilities.uninstallSurvey && typeof chrome.runtime.setUninstallURL === "function") {
+  void buildUninstallSurveyUrl()
+    .then((url) => chrome.runtime.setUninstallURL(url))
+    .catch((error) => {
+      console.warn("[Ophel] Failed to set uninstall survey URL:", error)
+    })
+}
 
 const remoteConfigManager = createRuntimeRemoteConfigManager(
   extensionStorage,
@@ -133,7 +191,7 @@ async function shouldRunAutomaticRemoteConfig(): Promise<boolean> {
   }
 }
 
-async function runRemoteConfigCheck(force: boolean, sources?: readonly string[]) {
+async function runRemoteConfigCheck(force: boolean, sources?: readonly string[], silent = false) {
   if (!force && !(await shouldRunAutomaticRemoteConfig())) return null
 
   const result = await remoteConfigManager.checkForUpdates({
@@ -141,7 +199,13 @@ async function runRemoteConfigCheck(force: boolean, sources?: readonly string[])
     ...(sources && sources.length > 0 ? { sources } : {}),
   })
   if (result.status === "failed") {
-    console.warn("[Ophel] Remote config check failed:", result.error)
+    // 后台定时/启动自动检查或设置页切入静默检查在离线或网络受限时属常态，
+    // 错误已持久化到 lastError 供设置页展示，不应每次都打 console.warn 点亮扩展错误面板
+    if (force && !silent) {
+      console.warn("[Ophel] Remote config check failed:", result.error)
+    } else {
+      console.debug("[Ophel] Remote config check failed:", result.error)
+    }
   } else {
     await syncInstalledRegistryPacks()
   }
@@ -175,11 +239,15 @@ function scheduleRemoteConfigAlarmSetup() {
 }
 
 scheduleRemoteConfigAlarmSetup()
+scheduleWebDAVBackup()
 setTimeout(() => scheduleSitePackRegistrationReconciliation("background-init"), 0)
 
 chrome.storage.onChanged.addListener((changes, areaName) => {
   if (areaName !== "local") return
-  if (changes[PERSISTED_SETTINGS_STORAGE_KEY]) scheduleRemoteConfigAlarmSetup()
+  if (changes[PERSISTED_SETTINGS_STORAGE_KEY]) {
+    scheduleRemoteConfigAlarmSetup()
+    scheduleWebDAVBackup()
+  }
   if (changes[INSTALLED_SITE_PACKS_STORAGE_KEY] || changes[SITE_PACK_ORIGIN_BINDINGS_STORAGE_KEY]) {
     scheduleSitePackRegistrationReconciliation("site-pack-state-changed")
   }
@@ -215,7 +283,7 @@ async function focusTab(tabId: number) {
 
 // 点击通知时激活对应标签页并聚焦窗口
 // 注意：notifications 是可选权限，需要安全访问以避免 Service Worker 初始化失败
-if (chrome.notifications?.onClicked) {
+if (extensionCapabilities.notifications && chrome.notifications?.onClicked) {
   chrome.notifications.onClicked.addListener((notifId) => {
     const tab = decodeNotifId(notifId)
     if (tab) {
@@ -282,6 +350,7 @@ chrome.runtime.onStartup.addListener(() => {
 })
 
 chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === WEBDAV_BACKUP_ALARM) runScheduledWebDAVBackup()
   if (alarm.name === REMOTE_CONFIG_ALARM_NAME) {
     scheduleRemoteConfigCheck(false)
   }
@@ -340,17 +409,21 @@ function isPersistedSettingsEnvelope(value: unknown): value is PersistedSettings
   return typeof settings === "object" && settings !== null
 }
 
-// 监听全局快捷键命令
-chrome.commands.onCommand.addListener(async (command) => {
-  if (command === "open-global-url") {
-    const storedSettings = await localStorage.get<Settings | PersistedSettingsEnvelope>("settings")
-    const settings = isPersistedSettingsEnvelope(storedSettings)
-      ? storedSettings.state.settings
-      : storedSettings
-    const url = settings?.shortcuts?.globalUrl || DEFAULT_SHORTCUTS_SETTINGS.globalUrl
-    chrome.tabs.create({ url, active: true })
-  }
-})
+// 监听全局快捷键命令（部分移动端浏览器不启用 commands）
+if (extensionCapabilities.commands && chrome.commands?.onCommand) {
+  chrome.commands.onCommand.addListener(async (command) => {
+    if (command === "open-global-url") {
+      const storedSettings = await localStorage.get<Settings | PersistedSettingsEnvelope>(
+        "settings",
+      )
+      const settings = isPersistedSettingsEnvelope(storedSettings)
+        ? storedSettings.state.settings
+        : storedSettings
+      const url = settings?.shortcuts?.globalUrl || DEFAULT_SHORTCUTS_SETTINGS.globalUrl
+      chrome.tabs.create({ url, active: true })
+    }
+  })
+}
 
 // 设置动态规则以支持CORS + Credentials（去水印功能）
 // 使用 declarativeNetRequestWithHostAccess 权限 + 必需 host_permissions (*.googleusercontent.com)
@@ -474,7 +547,10 @@ chrome.runtime.onMessage.addListener((message: ExtensionMessage, sender, sendRes
 
     case MSG_FOCUS_TAB: {
       if (!extensionCapabilities.windowFocus) {
-        sendResponse({ success: false, error: "Automatic window focus is unavailable in Safari" })
+        sendResponse({
+          success: false,
+          error: "Automatic window focus is unavailable in this browser",
+        })
         break
       }
       const tabId = sender.tab?.id
@@ -500,6 +576,10 @@ chrome.runtime.onMessage.addListener((message: ExtensionMessage, sender, sendRes
         sendResponse({ success: false, error: "force must be a boolean" })
         break
       }
+      if (message.silent !== undefined && typeof message.silent !== "boolean") {
+        sendResponse({ success: false, error: "silent must be a boolean" })
+        break
+      }
       if (
         message.sources !== undefined &&
         (!Array.isArray(message.sources) ||
@@ -509,7 +589,11 @@ chrome.runtime.onMessage.addListener((message: ExtensionMessage, sender, sendRes
         break
       }
       ;(async () => {
-        const result = await runRemoteConfigCheck(message.force ?? true, message.sources)
+        const result = await runRemoteConfigCheck(
+          message.force ?? true,
+          message.sources,
+          message.silent ?? false,
+        )
         if (!result) {
           sendResponse({ success: true })
           return
@@ -654,10 +738,28 @@ chrome.runtime.onMessage.addListener((message: ExtensionMessage, sender, sendRes
           }
           reader.readAsDataURL(blob)
         } catch (err) {
-          console.error("Proxy fetch failed:", err)
+          if (message.silentError) {
+            console.debug("Proxy fetch candidate failed:", err)
+          } else {
+            console.error("Proxy fetch failed:", err)
+          }
           sendResponse({ success: false, error: (err as Error).message })
         }
       })()
+      break
+
+    case MSG_WEBDAV_ACTION:
+      void webdavBackupService
+        .runManual(message.action, message.config, message.fileName)
+        .then(sendResponse)
+        .catch((error) =>
+          sendResponse({
+            success: false,
+            messageKey:
+              message.action === "download" ? "webdavDownloadFailed" : "webdavUploadFailed",
+            messageArgs: { detail: String(error) },
+          }),
+        )
       break
 
     case MSG_WEBDAV_REQUEST:
@@ -672,11 +774,7 @@ chrome.runtime.onMessage.addListener((message: ExtensionMessage, sender, sendRes
             fetchHeaders["Authorization"] = `Basic ${credentials}`
           }
 
-          const response = await fetch(url, {
-            method,
-            headers: fetchHeaders,
-            body: body || undefined,
-          })
+          const response = await fetchWebDAV(method, url, body, fetchHeaders)
 
           // 获取响应文本
           const responseText = await response.text()
@@ -814,6 +912,10 @@ chrome.runtime.onMessage.addListener((message: ExtensionMessage, sender, sendRes
       })()
       break
 
+    case MSG_PERMISSION_REQUEST_RESULT:
+      sendResponse({ success: true })
+      break
+
     // 请求权限：打开最小化权限请求页面
     // 注意：chrome.permissions.request() 不能在 Service Worker 中调用，需要用户手势+可见页面
     // 此处通过打开独立弹窗让用户在弹窗中完成授权
@@ -848,6 +950,12 @@ chrome.runtime.onMessage.addListener((message: ExtensionMessage, sender, sendRes
             params.set("origin", origins[0])
           }
           const url = chrome.runtime.getURL(`tabs/perm-request.html?${params.toString()}`)
+
+          if (!extensionCapabilities.popupWindows || typeof chrome.windows?.create !== "function") {
+            await chrome.tabs.create({ url, active: true })
+            sendResponse({ success: true })
+            return
+          }
 
           // 获取当前窗口信息以计算居中位置
           const currentWindow = await chrome.windows.getCurrent()
@@ -972,7 +1080,20 @@ chrome.runtime.onMessage.addListener((message: ExtensionMessage, sender, sendRes
             ? sender.tab.id
             : undefined
           let reloadedTabs = 0
-          if (senderClaudeTabId) {
+          if (isMiBrowserBuild) {
+            try {
+              const [activeTab] = await chrome.tabs.query({
+                active: true,
+                lastFocusedWindow: true,
+              })
+              if (activeTab?.url?.startsWith("https://claude.ai/")) {
+                await chrome.tabs.reload()
+                reloadedTabs = 1
+              }
+            } catch (reloadErr) {
+              console.warn("[Ophel] Mi Browser foreground tab reload failed:", reloadErr)
+            }
+          } else if (senderClaudeTabId) {
             await chrome.tabs.reload(senderClaudeTabId)
             reloadedTabs = 1
           } else {
