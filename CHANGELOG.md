@@ -12,10 +12,12 @@ versioning follows [Semantic Versioning](https://semver.org/).
 ### 🚀 New Features
 
 - **Mi Browser extension support** — Ophel now runs on Mi Browser for phones and tablets with responsive popup layouts, touch-friendly controls, and tab-based permission authorization. (#1108)
+- **ChatGPT Dots support** — Added outline extraction, scroll navigation, inline bookmarks, Page Width, Smart Avoidance, Zen Mode, host theme sync, and conversation export for ChatGPT Dots chat pages. (#1113)
 
 ### 🐛 Bug Fixes
 
 - **Grok bookmark and copy button overlap** — Fixed an issue where the inline bookmark icon overlapped the native copy button next to user messages on Grok. (#1106, #1107)
+- **Claude interface update** — Restored Page Width, User Query Width, Smart Avoidance, Zen Mode, host theme sync, and sidebar conversation titles after Claude's interface update.
 
 ---
 
