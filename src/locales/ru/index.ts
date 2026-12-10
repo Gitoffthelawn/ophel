@@ -641,7 +641,7 @@ export const ru = {
   inserted: "Вставлено",
   scrolling: "Скроллим, ждите...",
   noTextarea: "Поле ввода не найдено",
-  confirmDelete: "Удалить промпт?",
+  confirmDelete: "Подтвердить удаление?",
   // Settings panel
   settingsTitle: "Настройки",
   panelSettingsTitle: "Настройки панели",
@@ -1144,6 +1144,16 @@ export const ru = {
   exportMetaConvTitle: "Тема",
   exportMetaTime: "Время",
   exportMetaSource: "Источник",
+  exportHtmlOutlineAll: "Все",
+  exportHtmlOutlineQueriesOnly: "Вопросы",
+  exportHtmlCopied: "Скопировано",
+  exportHtmlExpandThoughts: "Развернуть все размышления",
+  exportHtmlCollapseThoughts: "Свернуть все размышления",
+  exportHtmlCopyTable: "Копировать таблицу (Markdown)",
+  exportHtmlCopyMath: "Копировать формулу LaTeX",
+  exportHtmlWidthStandard: "Ширина чтения: стандартная",
+  exportHtmlWidthWide: "Ширина чтения: широкая",
+  exportHtmlWidthFull: "Ширина чтения: максимальная",
   exportNotSupported: "Не работает здесь",
   // Image export
   exportToImage: "Изображение для публикации",
@@ -1340,7 +1350,7 @@ export const ru = {
   webdavSectionTitle: "Облако (WebDAV)",
   webdavDesc: "Nextcloud, Owncloud и т.д.",
   webdavProvider: "Провайдер",
-  providerJianguoyun: "Nutstore (坚果云)",
+  providerJianguoyun: "Nutstore (Jianguoyun)",
   providerJianguoyunHint:
     "Создайте пароль для стороннего приложения в настройках безопасности Nutstore. Не используйте пароль входа.",
   providerJianguoyunPasswordPlaceholder: "Пароль для стороннего приложения",
@@ -1484,7 +1494,7 @@ export const ru = {
     "Убрать расширенный доступ? [Водяные знаки] и [WebDAV] отключатся, а установленным Site Pack может потребоваться повторное разрешение для каждого сайта.",
   warning: "Внимание",
   windowClosing: "Закрываем...",
-  allow: "ОК",
+  allow: "Разрешить",
 
   // ======== Default Prompts ========
   defaultPromptTranslateTitle: "Проф переводчик",

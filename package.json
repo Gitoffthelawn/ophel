@@ -1,7 +1,7 @@
 {
   "name": "ophel",
   "displayName": "Ophel Atlas - AI 对话结构化与导航工具",
-  "version": "1.3.8",
+  "version": "1.3.9",
   "description": "将 AI 对话转化为可阅读、可导航、可复用的知识内容。通过实时大纲、对话文件夹与 Prompt 词库，让对话告别无限滚动，成为可组织、可沉淀的工作流，适用于高频使用 AI 的学习与工作场景。",
   "author": "urzeye",
   "license": "GPL-3.0-only",
@@ -48,6 +48,7 @@
     "sync:contributors": "node scripts/sync-contributors.mjs && npx all-contributors-cli generate",
     "sync:all": "pnpm sync:supporters && pnpm sync:contributors",
     "download:published": "node scripts/download-published.mjs",
+    "download:release": "node scripts/download-release.mjs",
     "generate:badges": "node scripts/generate-badges.mjs",
     "release": "node scripts/release.mjs",
     "release-notes:sync": "node scripts/sync-release-notes.mjs",

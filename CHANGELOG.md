@@ -11,13 +11,33 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ### 🚀 New Features
 
+- **Google AI Mode SitePack** — Added a SitePack for Google Search AI Mode with outlines, top and bottom scrolling, clean conversation export, prompt insertion, and path-scoped custom domain bindings. (#1117)
+
+### 🐛 Bug Fixes
+
+- **ChatGPT New Chat lingering draft** — Fixed an issue where sending a message from a new ChatGPT chat via the send shortcut or prompt actions left the previous prompt in the input box on the next new chat. (#1040, #1118)
+
+---
+
+## [1.3.9][1.3.9] - 2026-12-10
+
+### 🚀 New Features
+
 - **Mi Browser extension support** — Ophel now runs on Mi Browser for phones and tablets with responsive popup layouts, touch-friendly controls, and tab-based permission authorization. (#1108)
 - **ChatGPT Dots support** — Added outline extraction, scroll navigation, inline bookmarks, Page Width, Smart Avoidance, Zen Mode, host theme sync, and conversation export for ChatGPT Dots chat pages. (#1113)
+
+### ✨ Improvements
+
+- **HTML export layout and outline navigation** — Redesigned exported HTML light and dark themes and reading layout, adding a right-side outline, reading width modes, one-click expand or collapse for thinking blocks, and copy buttons for tables and formulas. (#1114)
+- **Search, scroll performance, and touch prompt actions** — Reduced repeated work during long-chat scrolling, conversation search, and Global Search; added a Global Search clear button, quick copy/edit in prompt preview, and touch-friendly prompt card actions. (#1115)
 
 ### 🐛 Bug Fixes
 
 - **Grok bookmark and copy button overlap** — Fixed an issue where the inline bookmark icon overlapped the native copy button next to user messages on Grok. (#1106, #1107)
-- **Claude interface update** — Restored Page Width, User Query Width, Smart Avoidance, Zen Mode, host theme sync, and sidebar conversation titles after Claude's interface update.
+- **Claude interface update** — Restored Page Width, User Query Width, Smart Avoidance, Zen Mode, host theme sync, and sidebar conversation titles after Claude's interface update. (#1112)
+- **Dialogs, menus, and IME input fixes** — Fixed unresponsive tag checkboxes, the quick toolbox reopening on a second click, IME composition keys closing dialogs, empty export ranges clearing selections, and inverted prompt import button emphasis. (#1115)
+- **Theme contrast and localization fixes** — Fixed unreadable white button text on light-primary themes, inverted About version badges, mislabeled optional permission buttons, and hardcoded or mistranslated strings across locales. (#1115)
+- **Qianwen theme switching** — Fixed an issue where switching themes on Qianwen bounced back to the previous theme, turned the sidebar white-on-white, or failed to sync system and code block themes. (#1116)
 
 ---
 
@@ -1805,6 +1825,7 @@ This is the first official release of Ophel, providing comprehensive enhancement
 
 ---
 
+[1.3.9]: https://github.com/urzeye/ophel/releases/tag/v1.3.9
 [1.3.8]: https://github.com/urzeye/ophel/releases/tag/v1.3.8
 [1.3.7]: https://github.com/urzeye/ophel/releases/tag/v1.3.7
 [1.3.6]: https://github.com/urzeye/ophel/releases/tag/v1.3.6
