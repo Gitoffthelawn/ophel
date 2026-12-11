@@ -17,7 +17,12 @@ import {
   PromptQueueIcon,
   VariableIcon,
 } from "~components/icons"
-import { DialogOverlay, Tooltip } from "~components/ui"
+import {
+  CountdownUndoNotice,
+  DEFAULT_UNDO_DURATION_MS,
+  DialogOverlay,
+  Tooltip,
+} from "~components/ui"
 import {
   extractVariables,
   replaceVariables,
@@ -29,7 +34,7 @@ import { appendQuickQuoteMarker, stripQuickQuoteMarkers } from "~core/quick-quot
 import { usePromptsStore } from "~stores/prompts-store"
 import { useSettingsStore } from "~stores/settings-store"
 import type { QueueItem } from "~stores/queue-store"
-import { useQueueItems, useQueueStore } from "~stores/queue-store"
+import { useQueueItems, useQueueStore, useQueueUndoBatch } from "~stores/queue-store"
 import {
   attachEditableKeyboardFocusGuard,
   OPHEL_INTERACTION_LAYER_SELECTOR,
@@ -83,11 +88,14 @@ export const QueueOverlay: React.FC<QueueOverlayProps> = ({ adapter, dispatcher 
   } | null>(null)
 
   const items = useQueueItems()
+  const undoBatch = useQueueUndoBatch()
   const store = useQueueStore()
   const prompts = usePromptsStore((state) => state.prompts)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const batchTextareaRef = useRef<HTMLTextAreaElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
+  const isBatchSubmittingRef = useRef(false)
+  const batchProcessTimerRef = useRef<number | null>(null)
 
   const pendingCount = items.filter((i) => i.status === "pending").length
   const activeCount = items.filter((i) => i.status === "pending" || i.status === "sending").length
@@ -573,12 +581,9 @@ export const QueueOverlay: React.FC<QueueOverlayProps> = ({ adapter, dispatcher 
     // isPageModalOpen 恢复为 false 时 textarea 是全新节点,必须重新挂监听
   }, [isExpanded, isPageModalOpen, submitShortcut, handleSubmit])
 
-  const handleRemoveItem = useCallback(
-    (id: string) => {
-      store.remove(id)
-    },
-    [store],
-  )
+  const handleRemoveItem = useCallback((id: string) => {
+    useQueueStore.getState().removeWithUndo(id)
+  }, [])
 
   const handleForceSend = useCallback(
     async (item: QueueItem) => {
@@ -597,8 +602,34 @@ export const QueueOverlay: React.FC<QueueOverlayProps> = ({ adapter, dispatcher 
   )
 
   const handleClearAll = useCallback(() => {
-    store.clear()
-  }, [store])
+    setEditingItemId(null)
+    useQueueStore.getState().clearWithUndo()
+  }, [])
+
+  const handleUndoRemove = useCallback(() => {
+    const restoredCount = useQueueStore.getState().undoRemove()
+    if (restoredCount === 0) return
+    if (!dispatcher.isRunning()) {
+      dispatcher.start()
+    }
+    showToast(t("queueUndoRestored", { count: restoredCount }))
+  }, [dispatcher])
+
+  const handleExpireUndo = useCallback((revision: number) => {
+    useQueueStore.getState().expireUndo(revision)
+  }, [])
+
+  useEffect(() => {
+    if (!isExpanded) {
+      useQueueStore.getState().clearUndo()
+    }
+  }, [isExpanded])
+
+  useEffect(() => {
+    return () => {
+      useQueueStore.getState().clearUndo()
+    }
+  }, [])
 
   const resetBatchImportState = useCallback(() => {
     setBatchInputValue("")
@@ -626,29 +657,53 @@ export const QueueOverlay: React.FC<QueueOverlayProps> = ({ adapter, dispatcher 
     )
   }, [])
 
+  useEffect(() => {
+    return () => {
+      if (batchProcessTimerRef.current !== null) {
+        window.clearTimeout(batchProcessTimerRef.current)
+        batchProcessTimerRef.current = null
+      }
+    }
+  }, [])
+
   const enqueueBatchItems = useCallback(
-    async (batchItems: string[]) => {
-      const importedItems = store.enqueueMany(batchItems)
-      if (importedItems.length === 0) {
-        showToast(t("queueBatchImportEmpty"), 2500)
-        return
-      }
+    (batchItems: string[]) => {
+      if (isBatchSubmittingRef.current) return
+      isBatchSubmittingRef.current = true
 
-      if (!dispatcher.isRunning()) {
-        dispatcher.start()
-      }
+      try {
+        const importedItems = store.enqueueMany(batchItems)
+        if (importedItems.length === 0) {
+          showToast(t("queueBatchImportEmpty"), 2500)
+          return
+        }
 
-      if (!adapter.isGenerating()) {
-        await dispatcher.processNextNow()
-      }
+        if (!dispatcher.isRunning()) {
+          dispatcher.start()
+        }
 
-      showToast(t("queueBatchImportSuccess", { count: String(importedItems.length) }), 2500)
-      resetBatchImportState()
+        showToast(t("queueBatchImportSuccess", { count: String(importedItems.length) }), 2500)
+        resetBatchImportState()
+
+        // 先关闭批量弹窗，等 DialogOverlay 完成卸载和焦点恢复后再触发首条发送，
+        // 避免弹窗关闭抢回焦点干扰输入框写入，或确认期间弹窗迟迟不关导致重复点击。
+        if (batchProcessTimerRef.current !== null) {
+          window.clearTimeout(batchProcessTimerRef.current)
+        }
+        batchProcessTimerRef.current = window.setTimeout(() => {
+          batchProcessTimerRef.current = null
+          if (!adapter.isGenerating()) {
+            void dispatcher.processNextNow()
+          }
+        }, 50)
+      } finally {
+        isBatchSubmittingRef.current = false
+      }
     },
     [adapter, dispatcher, resetBatchImportState, store],
   )
 
-  const handleBatchImportConfirm = useCallback(async () => {
+  const handleBatchImportConfirm = useCallback(() => {
     if (isDelimiterMissing) {
       showToast(t("queueBatchDelimiterRequired"), 2500)
       return
@@ -669,7 +724,7 @@ export const QueueOverlay: React.FC<QueueOverlayProps> = ({ adapter, dispatcher 
       return
     }
 
-    await enqueueBatchItems(batchPreviewItems)
+    enqueueBatchItems(batchPreviewItems)
   }, [
     batchPreviewItems,
     batchSource,
@@ -679,7 +734,7 @@ export const QueueOverlay: React.FC<QueueOverlayProps> = ({ adapter, dispatcher 
   ])
 
   const handleVariableFillConfirm = useCallback(
-    async (values: Record<string, string>) => {
+    (values: Record<string, string>) => {
       if (!variableFill) return
 
       const [current, ...rest] = variableFill.queue
@@ -700,7 +755,7 @@ export const QueueOverlay: React.FC<QueueOverlayProps> = ({ adapter, dispatcher 
       const filledItems = selectedLibraryPrompts.flatMap((prompt) =>
         toBatchItems(contents[prompt.id] ?? prompt.content, libraryMode),
       )
-      await enqueueBatchItems(filledItems)
+      enqueueBatchItems(filledItems)
     },
     [enqueueBatchItems, libraryMode, selectedLibraryPrompts, variableFill],
   )
@@ -858,6 +913,22 @@ export const QueueOverlay: React.FC<QueueOverlayProps> = ({ adapter, dispatcher 
               </Tooltip>
             </div>
           </div>
+
+          {/* 撤销提示条 */}
+          {undoBatch && (
+            <CountdownUndoNotice
+              key={undoBatch.revision}
+              className="gh-queue-undo-notice"
+              message={t(undoBatch.kind === "clear" ? "queueUndoCleared" : "queueUndoRemoved", {
+                count: undoBatch.entries.length,
+              })}
+              actionLabel={t("conversationsCleanupUndo")}
+              hint={t("conversationsCleanupUndoHint", { seconds: DEFAULT_UNDO_DURATION_MS / 1000 })}
+              paused={isBatchDialogOpen}
+              onUndo={handleUndoRemove}
+              onExpire={() => handleExpireUndo(undoBatch.revision)}
+            />
+          )}
 
           {/* 队列列表 */}
           <div className="gh-queue-list">
@@ -1314,7 +1385,7 @@ export const QueueOverlay: React.FC<QueueOverlayProps> = ({ adapter, dispatcher 
             </button>
             <button
               className="gh-dialog-btn gh-dialog-btn-primary"
-              onClick={() => void handleBatchImportConfirm()}
+              onClick={handleBatchImportConfirm}
               disabled={batchPreviewItems.length === 0 || isDelimiterMissing}>
               {t("queueBatchImportAction")}
             </button>
@@ -1327,7 +1398,7 @@ export const QueueOverlay: React.FC<QueueOverlayProps> = ({ adapter, dispatcher 
           key={variableFill.queue[0].id}
           variables={extractVariables(variableFill.queue[0].content)}
           subtitle={variableFill.queue[0].title}
-          onConfirm={(values) => void handleVariableFillConfirm(values)}
+          onConfirm={handleVariableFillConfirm}
           onCancel={handleVariableFillCancel}
         />
       )}
