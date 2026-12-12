@@ -8,6 +8,7 @@ import {
   getChatgptNativeThemeCss,
   resumeChatGPTNestedThemeObserver,
 } from "~styles/native-theme-adapters/chatgpt"
+import { isInsideOphelUi } from "~utils/dom-toolkit"
 import {
   createExportAssetCollector,
   escapeMarkdownLinkText,
@@ -1452,7 +1453,7 @@ export class ChatGPTAdapter extends SiteAdapter {
 
   isValidTextarea(element: HTMLElement): boolean {
     if (!this.isTextareaVisible(element)) return false
-    if (element.closest(".gh-main-panel")) return false
+    if (isInsideOphelUi(element)) return false
     return element.matches(this.config.sitePrivateSelectors.validTextarea)
   }
 
@@ -1994,7 +1995,7 @@ export class ChatGPTAdapter extends SiteAdapter {
    * 会话页统一优先走 conversations 接口拿全量 markdown（公式/代码零损耗、无需
    * 滚动收集）；接口是纯服务端数据源，与 DOM 世代无关，新老版本均可用。
    * 接口不可用或无法证明历史完整时返回 null，回退滚动收集。
-   * 翻页：沿 page_info.start_cursor 向前（cursor 参数），直至 has_previous_page=false。
+   * 翻页：沿 page_info.start_cursor 向前（before 参数），直至 has_previous_page=false。
    * cid 由调用方显式传入：导出目标可能不是当前页面显示的对话。
    */
   private async collectApiExportMessageSnapshots(
@@ -2168,7 +2169,7 @@ export class ChatGPTAdapter extends SiteAdapter {
       num_turns: String(CHATGPT_API_PAGE_TURNS),
       include_has_versions: "true",
     })
-    if (cursor) params.set("cursor", cursor)
+    if (cursor) params.set("before", cursor)
     return `${window.location.origin}/backend-api/conversations/${encodeURIComponent(cid)}?${params}`
   }
 
