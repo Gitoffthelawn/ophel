@@ -9,6 +9,14 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+---
+
+## [1.3.11][1.3.11] - 2026-12-16
+
+### ✨ Improvements
+
+- **Long-conversation and streaming performance** — Reduced redundant layout and update work during panel dragging, theme switching, streaming replies, and long-list scrolling, easing frame drops and lag in long ChatGPT and Gemini chats. (#1138)
+
 ### 🐛 Bug Fixes
 
 - **ChatGPT Zen Mode and disclaimer hiding** — Fixed an issue where Zen Mode failed to collapse the sidebar and Clean Mode no longer hid the bottom disclaimer after ChatGPT's interface update. (#1136)
@@ -24,6 +32,7 @@ versioning follows [Semantic Versioning](https://semver.org/).
 - **Qianwen stop button detection** — Fixed an issue where the in-progress stop button and generation status could no longer be detected after Qianwen's interface update. (#1136)
 - **Claude Page Width and Zen Mode** — Fixed an issue where Page Width adjustment, Zen Mode sidebar collapse, and reply recognition stopped working after Claude's interface update. (#1136)
 - **Kimi Sidebar Conversations and Input Width** — Fixed an issue where sidebar conversation titles and composer width adjustment stopped working after Kimi's interface update. (#1136)
+- **Muse side chat panel** — Fixed an issue where the Muse SitePack only activated on the main chat and did not show the panel in side chats. (#1137, #1139)
 
 ---
 
@@ -1852,6 +1861,7 @@ This is the first official release of Ophel, providing comprehensive enhancement
 
 ---
 
+[1.3.11]: https://github.com/urzeye/ophel/releases/tag/v1.3.11
 [1.3.10]: https://github.com/urzeye/ophel/releases/tag/v1.3.10
 [1.3.9]: https://github.com/urzeye/ophel/releases/tag/v1.3.9
 [1.3.8]: https://github.com/urzeye/ophel/releases/tag/v1.3.8
