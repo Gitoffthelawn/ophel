@@ -11,6 +11,20 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.3.12][1.3.12] - 2026-12-17
+
+### ✨ Improvements
+
+- **Disable redundant Mermaid rendering on Gemini and AI Studio** — Both sites now render Mermaid diagrams natively, so Ophel no longer runs its fallback renderer there to avoid conflicting with native charts. (#1141)
+
+### 🐛 Bug Fixes
+
+- **Gemini new UI compatibility** — Adapted to Gemini's new interface to restore outlines, top and bottom scrolling, inline bookmarks, prompt insertion and clearing, Page Width, Clean Mode, host theme sync, and conversation export. (#1140, #1141)
+- **Gemini new UI sidebar sync and completion status** — Fixed sidebar conversation sync stalling as incomplete and tab titles staying stuck on the generating indicator after replies finish on Gemini's new interface. (#1141)
+- **Batch Add to Queue preview numbering** — Fixed an issue where the Preview list in Batch Add to Queue did not display item numbers on Claude, ChatGPT, and similar sites. (#1121, #1142)
+
+---
+
 ## [1.3.11][1.3.11] - 2026-12-16
 
 ### ✨ Improvements
@@ -1861,6 +1875,7 @@ This is the first official release of Ophel, providing comprehensive enhancement
 
 ---
 
+[1.3.12]: https://github.com/urzeye/ophel/releases/tag/v1.3.12
 [1.3.11]: https://github.com/urzeye/ophel/releases/tag/v1.3.11
 [1.3.10]: https://github.com/urzeye/ophel/releases/tag/v1.3.10
 [1.3.9]: https://github.com/urzeye/ophel/releases/tag/v1.3.9
