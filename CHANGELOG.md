@@ -9,6 +9,14 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### 🚀 New Features
+
+- **Vietnamese interface support** — Added Vietnamese across the browser extension and userscript, with automatic browser language matching and manual selection in the language menu. (#1152, #1155, @vuducmynh)
+
+### 🐛 Bug Fixes
+
+- **Truncated replies in Gemini new UI** — Fixed an issue where enabling Markdown Bold Fix on Gemini's new interface could leave paragraphs incomplete during streaming. (#1150, #1153)
+
 ---
 
 ## [1.3.13][1.3.13] - 2026-12-22
