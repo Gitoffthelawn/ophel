@@ -8,6 +8,10 @@
 
 ## [Unreleased]
 
+---
+
+## [1.3.14][1.3.14] - 2026-12-25
+
 ### 🚀 新增功能
 
 - **越南语界面支持** — 扩展与油猴脚本新增越南语界面，支持按浏览器语言自动切换或在语言菜单中手动选择。 (#1152, #1155, @vuducmynh)
@@ -15,6 +19,7 @@
 ### 🐛 问题修复
 
 - **Gemini 新版界面回复截断** — 修复在 Gemini 新版界面开启 Markdown 加粗修复后，流式回复中的部分段落显示不完整的问题。 (#1150, #1153)
+- **Violentmonkey 油猴脚本兼容** — 修复在 Violentmonkey 中打开页面后面板与首次引导弹窗瞬间消失，以及 WebDAV 自动备份与远程站点配置报错的问题。 (#1157, #1158)
 
 ---
 
@@ -1893,6 +1898,7 @@
 
 ---
 
+[1.3.14]: https://github.com/urzeye/ophel/releases/tag/v1.3.14
 [1.3.13]: https://github.com/urzeye/ophel/releases/tag/v1.3.13
 [1.3.12]: https://github.com/urzeye/ophel/releases/tag/v1.3.12
 [1.3.11]: https://github.com/urzeye/ophel/releases/tag/v1.3.11
