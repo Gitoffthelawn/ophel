@@ -8,9 +8,14 @@
 
 ## [Unreleased]
 
+---
+
+## [1.3.15][1.3.15] - 2026-12-29
+
 ### 🐛 问题修复
 
 - **首次同步重复循环** — 修复历史对话较多时，首次同步未完成或点击「停止同步」后每次刷新页面都会重新从头同步的问题。 (#1159, #1160)
+- **隐藏态快捷按钮误触** — 修复开启「面板展开时隐藏快捷按钮组」后面板展开期间原位置仍会弹出悬浮提示、拦截页面点击或可被拖动的问题。 (#1151, #1161)
 
 ---
 
@@ -1902,6 +1907,7 @@
 
 ---
 
+[1.3.15]: https://github.com/urzeye/ophel/releases/tag/v1.3.15
 [1.3.14]: https://github.com/urzeye/ophel/releases/tag/v1.3.14
 [1.3.13]: https://github.com/urzeye/ophel/releases/tag/v1.3.13
 [1.3.12]: https://github.com/urzeye/ophel/releases/tag/v1.3.12
